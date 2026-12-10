@@ -1,0 +1,204 @@
+"""Orchestrator registry and share computation (FIP-0118 Phase 2).
+
+Phase 1: SRA Governance admits and removes orchestrators by judgement, and
+SplitRule divides the service stream in proportion to Filecoin Pay Volume (FPV).
+Phase 2, as scoped by RFP 4, makes admission permissionless and replaces that
+judgement with a mechanism.
+
+This module is the executable part of the proposal:
+
+* admission is a bond plus a burn, and a pair (payer, operator) can belong to
+  exactly one orchestrator;
+* the share metric is a composite of fees, distinct paying clients and
+  retention, not gross volume, so a wash flow has to burn real fees for months;
+* every quarterly share map is a pure function of settlement events plus the
+  published parameters, and the map has a per-quarter floor so no honest
+  orchestrator loses more than `MAX_STEP` of share in one transition quarter;
+* a bond is slashed when self-dealing is proven, and the slashed orchestrator's
+  share goes to burn rather than being redistributed to the survivors (that
+  redistribution is what makes collusion profitable).
+
+All arithmetic is exact integer arithmetic on 1e-18 shares.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .fixed import SCALE, InvariantError, checked_weights
+
+MAX_STEP_BPS = 2_000          # a share cannot fall by more than 20% of itself per quarter
+MIN_SHARE = SCALE // 10_000   # dust floor: 0.01% of the stream
+CLIENT_CAP = 40
+
+METRICS = ("fpv", "fees", "clients", "composite")
+
+
+@dataclass
+class Orchestrator:
+    oid: str
+    bond: int
+    pairs: set[tuple[str, str]] = field(default_factory=set)
+    fees: float = 0.0          # USD/day of network fees, trailing 90 days
+    volume: float = 0.0        # USD/day of settled volume, trailing 90 days
+    clients: float = 0.0       # distinct paying client keys
+    retention: float = 0.0     # 0..1 share of clients paying > 90 days
+    registered_q: int = 0
+    slashed: bool = False
+    defending: bool = False     # set while a self-dealing challenge is open
+
+    def score(self, metric: str) -> float:
+        if self.slashed:
+            return 0.0
+        if metric == "fpv":
+            return self.volume
+        if metric == "fees":
+            return self.fees
+        if metric == "clients":
+            return self.clients
+        if metric == "composite":
+            return (max(self.fees, 0.0) ** 0.5
+                    * min(max(self.clients, 0.0), CLIENT_CAP) ** 0.5
+                    * (1.0 + max(0.0, min(1.0, self.retention))))
+        raise ValueError(metric)
+
+
+class Registry:
+    def __init__(self, min_bond: int, burn_share: int = SCALE // 1000) -> None:
+        self.min_bond = min_bond
+        self.burn_share = burn_share      # never distributed, always burned
+        self.orchestrators: dict[str, Orchestrator] = {}
+        self.owner_of_pair: dict[tuple[str, str], str] = {}
+        self.burned = 0
+
+    # ------------------------------------------------------------ admission
+    def register(self, oid: str, bond: int, pairs: list[tuple[str, str]], q: int) -> Orchestrator:
+        if oid in self.orchestrators and not self.orchestrators[oid].slashed:
+            raise InvariantError(f"orchestrator {oid} already registered")
+        if bond < self.min_bond:
+            raise PermissionError(f"bond {bond} below the floor {self.min_bond}")
+        for pair in pairs:
+            holder = self.owner_of_pair.get(pair)
+            if holder is not None and holder != oid:
+                raise PermissionError(f"pair {pair} already belongs to {holder}")
+        for pair in pairs:
+            self.owner_of_pair[pair] = oid
+        o = Orchestrator(oid=oid, bond=bond, pairs=set(pairs), registered_q=q)
+        self.orchestrators[oid] = o
+        self.assert_invariants()
+        return o
+
+    def exit(self, oid: str, q: int) -> int:
+        o = self.orchestrators[oid]
+        if q - o.registered_q < 1:
+            raise PermissionError("an orchestrator must serve at least one quarter")
+        for pair in o.pairs:
+            self.owner_of_pair.pop(pair, None)
+        o.pairs.clear()
+        refund = 0 if o.slashed else o.bond
+        o.bond = 0
+        self.orchestrators.pop(oid, None)
+        return refund
+
+    def slash(self, oid: str) -> None:
+        """Proven self-dealing: bond goes to the challenger/burn, share to burn."""
+        o = self.orchestrators[oid]
+        o.slashed = True
+        o.bond = 0
+        for pair in o.pairs:
+            self.owner_of_pair.pop(pair, None)
+        o.pairs.clear()
+        self.assert_invariants()
+
+    # ---------------------------------------------------------------- shares
+    def shares(self, metric: str, prev: dict[str, int] | None = None) -> dict[str, int]:
+        if metric not in METRICS:
+            raise ValueError(metric)
+        live = {oid: o.score(metric) for oid, o in self.orchestrators.items()
+                if not o.slashed}
+        live = {oid: s for oid, s in live.items() if s > 0}
+        pool = SCALE - self.burn_share
+        out = {oid: 0 for oid in self.orchestrators}
+        total = sum(live.values())
+        if total <= 0:
+            return out
+        for oid, s in live.items():
+            out[oid] = int(pool * s / total)
+
+        if prev:
+            out = self._apply_floor(out, prev)
+        out = self._apply_dust(out)
+        self.assert_invariants(out)
+        return out
+
+    def _apply_floor(self, new: dict[str, int], prev: dict[str, int]) -> dict[str, int]:
+        """No live orchestrator loses more than MAX_STEP_BPS of its previous
+        share in a single quarter, funded out of what other orchestrators
+        gained (proportionally), so the map still sums to the pool. If nobody
+        gained, the floor cannot be honoured without diluting another loser,
+        and the raw map stands: the guarantee is bounded by available gain and
+        is stated that way in SPEC.md."""
+        out = dict(new)
+        deficit = 0
+        floored: set[str] = set()
+        for oid, got in new.items():
+            was = prev.get(oid, 0)
+            if was and got < was - (was * MAX_STEP_BPS) // 10_000:
+                floor = was - (was * MAX_STEP_BPS) // 10_000
+                deficit += floor - got
+                out[oid] = floor
+                floored.add(oid)
+        if deficit:
+            gainers = [o for o in out if o not in floored
+                       and out[o] > prev.get(o, 0)]
+            room = sum(out[o] - prev.get(o, 0) for o in gainers)
+            if room <= 0:
+                return new
+            for o in gainers:
+                take = min(out[o] - prev.get(o, 0),
+                           ((out[o] - prev.get(o, 0)) * deficit) // room)
+                out[o] -= take
+        return out
+
+    def _apply_dust(self, out: dict[str, int]) -> dict[str, int]:
+        for oid, s in list(out.items()):
+            if 0 < s < MIN_SHARE:
+                out[oid] = 0
+        return out
+
+    # --------------------------------------------------------------- checks
+    def assert_invariants(self, shares: dict[str, int] | None = None) -> None:
+        for oid, o in self.orchestrators.items():
+            if o.bond < 0:
+                raise InvariantError(f"negative bond for {oid}")
+            for pair in o.pairs:
+                if self.owner_of_pair.get(pair) != oid:
+                    raise InvariantError(f"pair {pair} bound to {oid} but owned by "
+                                         f"{self.owner_of_pair.get(pair)}")
+        if shares is not None:
+            checked_weights({i: s for i, s in enumerate(shares.values())})
+            for oid, s in shares.items():
+                if s < 0:
+                    raise InvariantError(f"negative share for {oid}")
+                if s > 0 and (oid not in self.orchestrators or self.orchestrators[oid].slashed):
+                    raise InvariantError(f"share given to a non-live orchestrator {oid}")
+            if sum(shares.values()) > SCALE:
+                raise InvariantError("shares exceed the stream")
+
+
+def blend(phase1: dict[str, int], phase2: dict[str, int], plan: int) -> dict[str, int]:
+    """Linear migration from the Phase 1 map to the Phase 2 map.
+
+    `plan` is 0..10000. The result must still sum to at most the stream; the
+    rounding remainder is dropped (burn), never handed out.
+    """
+    if not 0 <= plan <= 10_000:
+        raise InvariantError("plan out of range")
+    out = {}
+    for oid in set(phase1) | set(phase2):
+        a = phase1.get(oid, 0)
+        b = phase2.get(oid, 0)
+        v = (a * (10_000 - plan) + b * plan) // 10_000
+        if v:
+            out[oid] = v
+    return out

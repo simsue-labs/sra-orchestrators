@@ -1,0 +1,40 @@
+# Milestones and deliverables
+
+Request: **12,000 USDC**, 12 weeks, three milestones. Public, reproducible work;
+no production contracts and no governance vote (out of scope per the RFP).
+
+## M1 — Specification v1 and the registry model (weeks 1–4, 4,000 USDC)
+
+* `SPEC.md` v1: registration/bond/slashing, pair ownership, the score, scoring
+  and challenge flow, residual governance, the Phase 1 → 2 transition, the FIP
+  contents.
+* `sra/sim/registry.py` + `sra/tests/`: pair uniqueness, bond floor, share-map
+  invariants, the per-quarter floor, the blend; randomised tests in CI.
+* `ATTACKS.md` v1 with the wash/Sybil/cartel model and the break-even table.
+* Acceptance: CI green from a clean clone; a reviewer can break an invariant in
+  a fork and see a test fail; every RFP bullet has a section in SPEC.md.
+
+## M2 — Attribution interface and economic simulation (weeks 5–8, 4,000 USDC)
+
+* Draft FRC text for `Attributed(...)`: fields, recomputation rules, fee-waiver
+  tagging, `ReplaceAddress` semantics.
+* A reference indexer that rebuilds the share map for a quarter from Filecoin
+  Pay settlement events on Calibration, with the raw events committed.
+* An optimising attacker (chooses spend per quarter), honest demand growth and
+  churn, and sensitivity over fee rate, ticket size, client cap, bond floor,
+  EMA half-life and stream size.
+* A report with every figure reproducible from committed scripts.
+* Acceptance: the indexer's map matches the model's on the same events; the
+  report states where the model is wrong.
+
+## M3 — FIP draft, red team, handover (weeks 9–12, 4,000 USDC)
+
+* `FIP-DRAFT.md` a core contributor can adopt: registry, parameters, `SetShares`
+  calls, transition plan and floor, migration guarantees.
+* A red-team pass with an explicit adversary budget per attack and the parameter
+  change that closes it.
+* Two independent reviews with published responses.
+* A 30-minute walkthrough and a one-page decision brief for SRA Governance
+  covering the bond floor and the migration plan.
+* Acceptance: a reader who has not seen this repository can implement the
+  registry and the map from the FIP draft alone.

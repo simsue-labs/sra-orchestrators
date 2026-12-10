@@ -1,0 +1,212 @@
+{
+  "runs": [
+    {
+      "break_even_pool_per_quarter": null,
+      "metric": "fpv",
+      "attack": "none",
+      "attacker_share": 0.0,
+      "honest_share": 0.999,
+      "attacker_revenue_usd": 0.0,
+      "attacker_cost_usd": 0.0,
+      "attacker_profit_usd": 0.0,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 70814.6,
+      "metric": "fpv",
+      "attack": "wash",
+      "attacker_share": 0.5437,
+      "honest_share": 0.4553,
+      "attacker_revenue_usd": 32620.4,
+      "attacker_cost_usd": 231000.0,
+      "attacker_profit_usd": -198379.6,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 57244.7,
+      "metric": "fpv",
+      "attack": "sybil",
+      "attacker_share": 0.1066,
+      "honest_share": 0.8924,
+      "attacker_revenue_usd": 6393.6,
+      "attacker_cost_usd": 36600.0,
+      "attacker_profit_usd": -30206.4,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 51785.1,
+      "metric": "fpv",
+      "attack": "cartel",
+      "attacker_share": 0.309,
+      "honest_share": 0.69,
+      "attacker_revenue_usd": 18538.1,
+      "attacker_cost_usd": 96000.0,
+      "attacker_profit_usd": -77461.9,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": null,
+      "metric": "fees",
+      "attack": "none",
+      "attacker_share": 0.0,
+      "honest_share": 0.999,
+      "attacker_revenue_usd": 0.0,
+      "attacker_cost_usd": 0.0,
+      "attacker_profit_usd": 0.0,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 70814.6,
+      "metric": "fees",
+      "attack": "wash",
+      "attacker_share": 0.5437,
+      "honest_share": 0.4553,
+      "attacker_revenue_usd": 32620.4,
+      "attacker_cost_usd": 231000.0,
+      "attacker_profit_usd": -198379.6,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 57244.7,
+      "metric": "fees",
+      "attack": "sybil",
+      "attacker_share": 0.1066,
+      "honest_share": 0.8924,
+      "attacker_revenue_usd": 6393.6,
+      "attacker_cost_usd": 36600.0,
+      "attacker_profit_usd": -30206.4,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 51785.1,
+      "metric": "fees",
+      "attack": "cartel",
+      "attacker_share": 0.309,
+      "honest_share": 0.69,
+      "attacker_revenue_usd": 18538.1,
+      "attacker_cost_usd": 96000.0,
+      "attacker_profit_usd": -77461.9,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": null,
+      "metric": "clients",
+      "attack": "none",
+      "attacker_share": 0.0,
+      "honest_share": 0.999,
+      "attacker_revenue_usd": 0.0,
+      "attacker_cost_usd": 0.0,
+      "attacker_profit_usd": 0.0,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 6089089.1,
+      "metric": "clients",
+      "attack": "wash",
+      "attacker_share": 0.0063,
+      "honest_share": 0.9927,
+      "attacker_revenue_usd": 379.4,
+      "attacker_cost_usd": 231000.0,
+      "attacker_profit_usd": -230620.6,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 30072.6,
+      "metric": "clients",
+      "attack": "sybil",
+      "attacker_share": 0.2028,
+      "honest_share": 0.7962,
+      "attacker_revenue_usd": 12170.6,
+      "attacker_cost_usd": 36600.0,
+      "attacker_profit_usd": -24429.4,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 330330.3,
+      "metric": "clients",
+      "attack": "cartel",
+      "attacker_share": 0.0484,
+      "honest_share": 0.9506,
+      "attacker_revenue_usd": 2906.2,
+      "attacker_cost_usd": 96000.0,
+      "attacker_profit_usd": -93093.8,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": null,
+      "metric": "composite",
+      "attack": "none",
+      "attacker_share": 0.0,
+      "honest_share": 0.999,
+      "attacker_revenue_usd": 0.0,
+      "attacker_cost_usd": 0.0,
+      "attacker_profit_usd": 0.0,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 734669.8,
+      "metric": "composite",
+      "attack": "wash",
+      "attacker_share": 0.0524,
+      "honest_share": 0.9466,
+      "attacker_revenue_usd": 3144.3,
+      "attacker_cost_usd": 231000.0,
+      "attacker_profit_usd": -227855.7,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 61254.2,
+      "metric": "composite",
+      "attack": "sybil",
+      "attacker_share": 0.0996,
+      "honest_share": 0.8994,
+      "attacker_revenue_usd": 5975.1,
+      "attacker_cost_usd": 36600.0,
+      "attacker_profit_usd": -30624.9,
+      "sum_check": 0.999
+    },
+    {
+      "break_even_pool_per_quarter": 183044.2,
+      "metric": "composite",
+      "attack": "cartel",
+      "attacker_share": 0.0874,
+      "honest_share": 0.9116,
+      "attacker_revenue_usd": 5244.6,
+      "attacker_cost_usd": 96000.0,
+      "attacker_profit_usd": -90755.4,
+      "sum_check": 0.999
+    }
+  ],
+  "transition": [
+    {
+      "plan_bps": 0,
+      "attacker": 0.5437,
+      "h1": 0.1631,
+      "sum": 0.999
+    },
+    {
+      "plan_bps": 2500,
+      "attacker": 0.4209,
+      "h1": 0.204,
+      "sum": 0.999
+    },
+    {
+      "plan_bps": 5000,
+      "attacker": 0.298,
+      "h1": 0.2449,
+      "sum": 0.999
+    },
+    {
+      "plan_bps": 7500,
+      "attacker": 0.1752,
+      "h1": 0.2858,
+      "sum": 0.999
+    },
+    {
+      "plan_bps": 10000,
+      "attacker": 0.0524,
+      "h1": 0.3268,
+      "sum": 0.999
+    }
+  ]
+}
