@@ -141,7 +141,7 @@ higher break-even. Neither breaks, so the choice is about honest distortion, not
 about the base growing.
 
 The uncapped comparison — where a metric's score is proportional to its share —
-is in `results/optimal.md` and shows the same ordering over a wider range.
+is in the sibling RFP 5 repository's optimal-path table (github.com/simsue-labs/f02-auto-streams) and shows the same ordering over a wider range.
 
 ## 4. Scoring: who computes, who is kept honest
 

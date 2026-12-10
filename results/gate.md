@@ -5,7 +5,7 @@ stream size at which an attacker's best response breaks even. That size means
 nothing on its own. Set beside the fees honest operators actually pay, it says
 something the draft does not: **the attack pays when the pool is smaller than the
 honest fee base**, at every cap the draft might choose. This is the pool gate RFP 5
-writes down explicitly (`f02/results/gate.md`), and RFP 4 cannot do without it.
+writes down explicitly in the sibling RFP 5 repository's gate table, and RFP 4 cannot do without it.
 
 | population | cap | honest fees $/day | break-even pool $/day | gate the attack needs |
 | --- | --- | --- | --- | --- |

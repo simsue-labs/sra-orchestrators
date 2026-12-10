@@ -38,7 +38,7 @@ same floor exactly where the economics are decided.
    pool rises 1.77x for every shape alike, still without separating them.
 3. **So the bond's job is to bound one actor's weight**, which
    `sra/sim/registry.py::ShareBond` now enforces, and the profitability question is
-   the gate's (`f02/results/gate.md` for RFP 5, SPEC §7.2 here). A FIP that sizes the
+   the gate's (the gate table in the sibling RFP 5 repository; SPEC §7.2 here). A FIP that sizes the
    bond as if it were the defence will be sizing the wrong parameter.
 
 ## Reproduce
