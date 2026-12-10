@@ -231,6 +231,26 @@ plan:    0% → 25% → 50% → 75% → 100%   (one step per quarter)
 | transition step | 25% per quarter | four quarters |
 | per-quarter floor | 20% of previous share | funded from gainers |
 
+## 7.1 What the parameters cost, in the model's own numbers
+
+`results/calibration.md` prices the two levers against the value of the share a
+single orchestrator may hold (35% of the stream, `sra/sim/pricing.py`):
+
+| stream $/day | 35% share $/day | ticket that prices 40 clients to the share | $1,000 bond returns (per month) | proportional bond (§2 rule) |
+| --- | --- | --- | --- | --- |
+| 1,000 | 350 | $17,500/month | 10.5x | $31,500 |
+| 10,000 | 3,500 | $175,000/month | 105x | $315,000 |
+
+Two things follow, and they are why the bond rule in §2 matters more than the
+ticket in §7:
+
+* a ticket priced to the share is a bond, not a ticket, and it would exclude the
+  honest long tail this RFP exists to serve;
+* the model runs a flat `min_bond = $1,000`, while §2 specifies
+  `max(BOND_FLOOR, 3 months x the share's payout)`. At a $1k/day stream the two
+  differ by 31x. The model's attacker is therefore *cheaper* than the spec's, so
+  every attack number in `results/` is conservative, not optimistic.
+
 ## 8. Limits
 
 * Attribution is indexer-dependent and off the value path by design; a wrong

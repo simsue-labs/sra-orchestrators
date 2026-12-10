@@ -192,3 +192,19 @@ if __name__ == "__main__":
         self.assertIn("!=", out["refused"][0]["reason"])
         shares = out["shares"]["composite"]
         self.assertAlmostEqual(shares["h2"], 0.3570, places=3)
+
+
+class Pricing(unittest.TestCase):
+    """The pricing numbers the calibration report states, pinned."""
+
+    def test_ticket_and_bond_levers(self):
+        from sra.sim.pricing import (bond_that_matches_the_share, breakeven_ticket,
+                                     client_upkeep_per_month, proportional_bond,
+                                     return_on_min_bond, share_value_per_day)
+        self.assertAlmostEqual(share_value_per_day(1_000), 350.0)
+        self.assertAlmostEqual(client_upkeep_per_month(), 1.5)
+        self.assertAlmostEqual(breakeven_ticket(1_000), 17_500.0, places=-2)
+        self.assertAlmostEqual(return_on_min_bond(1_000), 10.5, places=2)
+        self.assertAlmostEqual(bond_that_matches_the_share(1_000), 10_500.0, places=-1)
+        # The spec's bond rule and the model's flat floor disagree by ~31x here.
+        self.assertGreaterEqual(proportional_bond(share_value_per_day(1_000)), 31_000)

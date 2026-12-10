@@ -37,6 +37,28 @@ the stream it is competing for. This is the same weakness RFP 5's attribution ru
 found in its own minimum ticket, and it is why both designs need either a ticket
 indexed to the stream's value or an absolute floor under a share.
 
+## What would make a share cost what it earns
+
+`sra/sim/pricing.py` prices the two levers the SPEC exposes — `MIN_TICKET` and the
+bond — against the value of the share a single orchestrator may hold (35% of the
+stream). The service stream's daily value is not fixed here, so the table is a
+function of it:
+
+| stream $/day | 35% share $/day | ticket that prices 40 clients to the share | $1,000 bond returns (per month) | bond equal to the share's monthly value |
+| --- | --- | --- | --- | --- |
+| 1,000 | 350 | $17,500/month | 10.5x | $10,500 |
+| 10,000 | 3,500 | $175,000/month | 105.0x | $105,000 |
+| 100,000 | 35,000 | $1,750,000/month | 1,050.0x | $1,050,000 |
+
+The ticket that would price the cap is $17.5k a month for a $1k/day stream — a bond,
+not a ticket, and it would exclude the honest long tail the RFP is meant to serve. The
+bond is the other lever and it is currently the *wrong* one: `min_bond=1,000` returns
+10.5x a month on a $1k/day stream and 105x on a $10k/day one. A FIP should make the bond
+proportional to the weight it buys — the last column is the anchor where the share no
+longer pays for the capital locked to hold it — and stop presenting the ticket as the
+Sybil defence. This is the same conclusion the RFP 5 attribution run reached from its
+own numbers, independently.
+
 ## Two independent paths: identical
 
 The same economics written as modelled events and as raw logs produce the same

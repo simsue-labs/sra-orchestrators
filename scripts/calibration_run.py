@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 from sra.sim.indexer import Settled, apply, index  # noqa: E402
 from sra.sim.logdecode import (EPOCHS_PER_DAY, RailCreated, RailSettled, encode_log,  # noqa: E402
                                to_settled)
+from sra.sim.pricing import report as pricing_report  # noqa: E402
 from sra.sim.registry import Registry  # noqa: E402
 
 RESULTS = ROOT / "results"
@@ -202,6 +203,33 @@ def render(out: dict) -> str:
         "the stream it is competing for. This is the same weakness RFP 5's attribution run",
         "found in its own minimum ticket, and it is why both designs need either a ticket",
         "indexed to the stream's value or an absolute floor under a share.",
+        "",
+        "## What would make a share cost what it earns",
+        "",
+        "`sra/sim/pricing.py` prices the two levers the SPEC exposes — `MIN_TICKET` and the",
+        "bond — against the value of the share a single orchestrator may hold (35% of the",
+        "stream). The service stream's daily value is not fixed here, so the table is a",
+        "function of it:",
+        "",
+        "| stream $/day | 35% share $/day | ticket that prices 40 clients to the share | "
+        "$1,000 bond returns (per month) | bond equal to the share's monthly value |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for row in pricing_report():
+        lines.append(f"| {row['stream_usd_per_day']:,} | {row['capped_share_usd_per_day']:,.0f} | "
+                     f"${row['breakeven_ticket_usd_per_month']:,.0f}/month | "
+                     f"{row['return_on_min_bond_per_month']:,.1f}x | "
+                     f"${row['bond_that_matches_the_share_usd']:,.0f} |")
+    lines += [
+        "",
+        "The ticket that would price the cap is $17.5k a month for a $1k/day stream — a bond,",
+        "not a ticket, and it would exclude the honest long tail the RFP is meant to serve. The",
+        "bond is the other lever and it is currently the *wrong* one: `min_bond=1,000` returns",
+        "10.5x a month on a $1k/day stream and 105x on a $10k/day one. A FIP should make the bond",
+        "proportional to the weight it buys — the last column is the anchor where the share no",
+        "longer pays for the capital locked to hold it — and stop presenting the ticket as the",
+        "Sybil defence. This is the same conclusion the RFP 5 attribution run reached from its",
+        "own numbers, independently.",
         "",
         f"## Two independent paths: {'identical' if out['two_paths_agree'] else 'DIVERGED'}",
         "",
