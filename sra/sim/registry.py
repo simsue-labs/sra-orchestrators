@@ -87,8 +87,18 @@ class Orchestrator:
 class Registry:
     def __init__(self, min_bond: int, burn_share: int = SCALE // 1000,
                  share_cap: int = SCALE * 35 // 100,
-                 client_cap: int = CLIENT_CAP) -> None:
+                 client_cap: int = CLIENT_CAP,
+                 share_bond=None) -> None:
         self.min_bond = min_bond
+        # Optional bond-backed share (`sra/sim/bond.py::ShareBond`): a bond buys
+        # at most the share it could pay for over its months, so the per-quarter
+        # share cap becomes min(share_cap, bond-backed share). Off by default:
+        # the calibration numbers in results/ were measured without it.
+        self.share_bond = share_bond
+        if share_bond is not None and share_bond.floor > min_bond:
+            # The policy's floor is part of the same rule, so admission cannot
+            # take a bond the share rule would immediately refuse.
+            self.min_bond = share_bond.floor
         # Per-identity client credit. SPEC.md §3.2 quotes this from the trailing
         # quarter (quote_client_cap); the constant remains the default.
         if client_cap < 1:
@@ -143,7 +153,11 @@ class Registry:
         self.assert_invariants()
 
     # ---------------------------------------------------------------- shares
-    def shares(self, metric: str, prev: dict[str, int] | None = None) -> dict[str, int]:
+    def shares(self, metric: str, prev: dict[str, int] | None = None,
+               apply_cap: bool = True) -> dict[str, int]:
+        """The quarterly map. `apply_cap=False` returns the proportional map before
+        any cap, which is what an analyst wants when asking how a parameter moves
+        one orchestrator's weight (the cap flattens the answer by design)."""
         if metric not in METRICS:
             raise ValueError(metric)
         live = {oid: o.score(metric, self.client_cap) for oid, o in self.orchestrators.items()
@@ -157,7 +171,9 @@ class Registry:
         for oid, s in live.items():
             out[oid] = int(pool * s / total)
         out = self._apply_dust(out)
-        out = self._apply_cap(out)
+        self.last_uncapped = dict(out)
+        if apply_cap:
+            out = self._apply_cap(out, self._bond_caps())
 
         if prev:
             out = self._apply_floor(out, prev)
@@ -165,25 +181,87 @@ class Registry:
         self.assert_invariants(out)
         return out
 
-    def _apply_cap(self, out: dict[str, int]) -> dict[str, int]:
-        """Water-fill: cap any share above `share_cap` and hand the excess to the
-        uncapped orchestrators in proportion to their share, so the map keeps
-        summing to at most the pool."""
-        for _ in range(4):
-            over = [o for o, v in out.items() if v > self.share_cap]
+    def _bond_caps(self) -> dict[str, int] | None:
+        """Per-orchestrator caps from the bond each one posted, if a bond policy
+        is set. `None` means one cap for everyone (the historic behaviour)."""
+        if self.share_bond is None:
+            return None
+        return {oid: min(self.share_cap, self.share_bond.max_share_units(o.bond))
+                for oid, o in self.orchestrators.items()}
+
+    def bond_shortfalls(self, shares: dict[str, int]) -> dict[str, float]:
+        """Bond still missing for the share each orchestrator holds.
+
+        A bond policy caps the share a bond buys, so a shortfall means the cap
+        bound (the orchestrator wanted more than its bond allowed) — the number
+        a reviewer needs to answer "is this bond the deterrent?".
+        """
+        if self.share_bond is None:
+            return {}
+        wanted = getattr(self, "last_uncapped", {}) or {}
+        out = {}
+        for oid, o in self.orchestrators.items():
+            held = max(shares.get(oid, 0), wanted.get(oid, 0))
+            if not held:
+                continue
+            gap = round(max(0.0, self.share_bond.required_bond_usd(held) - o.bond), 2)
+            if gap > 0:
+                out[oid] = gap
+        return out
+
+    def cap_withheld(self, shares: dict[str, int]) -> dict[str, int]:
+        """Share units the cap (stream cap or bond-backed cap) withheld.
+
+        A reviewer reads this next to `bond_shortfalls`: the first says how much
+        weight was clipped, the second whether a bond was the reason.
+        """
+        wanted = getattr(self, "last_uncapped", {}) or {}
+        out = {}
+        for oid in shares:
+            withheld = wanted.get(oid, 0) - shares.get(oid, 0)
+            if withheld > 0:
+                out[oid] = withheld
+        return out
+
+    def _apply_cap(self, out: dict[str, int], caps: dict[str, int] | None = None) -> dict[str, int]:
+        """Water-fill: cap any share above its cap (the stream cap, or the share
+        the orchestrator's bond buys) and hand the excess to the orchestrators
+        with room, in proportion to their share. Whatever nobody can hold is
+        burned, never handed to an orchestrator past its own cap."""
+        cap_for = (lambda o: caps.get(o, self.share_cap)) if caps else (lambda o: self.share_cap)
+        for _ in range(8):
+            over = [o for o, v in out.items() if v > cap_for(o)]
             if not over:
                 break
             excess = 0
             for o in over:
-                excess += out[o] - self.share_cap
-                out[o] = self.share_cap
-            rest = [o for o in out if o not in over and out[o] > 0]
-            room = sum(out[o] for o in rest)
-            if not rest or room == 0:
-                break
-            for o in rest:
-                out[o] += (out[o] * excess) // room
+                excess += out[o] - cap_for(o)
+                out[o] = cap_for(o)
+            excess = self._share_excess(out, excess, cap_for)
+            if excess:
+                break          # no room left anywhere: the rest is burned
         return out
+
+    def _share_excess(self, out: dict[str, int], excess: int, cap_for) -> int:
+        """Hand `excess` to the orchestrators below their cap, proportionally,
+        never past a cap. Returns what could not be placed."""
+        for _ in range(8):
+            if excess <= 0:
+                break
+            recv = [o for o in out if out[o] > 0 and out[o] < cap_for(o)]
+            if not recv:
+                break
+            base = sum(out[o] for o in recv)
+            moved = 0
+            for o in recv:
+                room = cap_for(o) - out[o]
+                add = min(room, (excess * out[o]) // base) if base else 0
+                out[o] += add
+                moved += add
+            if moved == 0:
+                break
+            excess -= moved
+        return excess
 
     def _apply_floor(self, new: dict[str, int], prev: dict[str, int]) -> dict[str, int]:
         """No live orchestrator loses more than MAX_STEP_BPS of its previous

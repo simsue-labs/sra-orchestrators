@@ -13,7 +13,7 @@ SPEC.md        registry, bond, metric, scoring, transition, FIP contents
 ATTACKS.md     wash, Sybil, cartel, slashing and transition gaming, with numbers
 FIP-DRAFT.md   a FIP a core contributor can adopt: registry, metric, map, migration
 sra/sim/       the registry and share-map model (exact fixed point)
-sra/tests/     invariant suite, randomised ops, indexer agreement, cap model (45 tests)
+sra/tests/     invariant suite, randomised ops, indexer agreement, cap model, bond (70 tests)
 sra/results/   generated tables
 REVIEWER.md    the five commands that reproduce every number
 REDTEAM.md     an adversary budget per attack, and what is not closed
@@ -52,7 +52,8 @@ from 54% to 5%, in four steps of 25% with a 20% per-quarter floor.
 No dependencies, Python 3.10+.
 
 ```bash
-python3 -m unittest discover -s sra/tests -t .   # 18 tests
+python3 -m unittest discover -s sra/tests -t .   # 70 tests
+python3 scripts/bond_run.py                      # results/bond.md
 python3 -m sra.sim.run                           # writes sra/results/
 ```
 

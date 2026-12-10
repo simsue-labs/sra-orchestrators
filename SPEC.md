@@ -222,7 +222,7 @@ plan:    0% → 25% → 50% → 75% → 100%   (one step per quarter)
 | parameter | initial | note |
 | --- | --- | --- |
 | `BOND_FLOOR` | $5,000 equivalent | one quarter of a mid-sized share |
-| `κ` | 1.0 | bond ≥ one quarter of the share's payout |
+| `κ` | `L95 / p_capture` (6 until measured) | bond ≥ the months a Sybil runs before a proven challenge; see §7.2 — a flat 3 months is inert |
 | `MIN_TICKET` | $100/month | Sybil floor per counted client |
 | `C_CAP` | `max(6, ceil(1.5 x p90))` | Sybil ceiling; re-quoted quarterly from on-chain client counts, floor 6 for a young network, no permanent ceiling (absolute 40 if governance prefers a constant) |
 | retention window | 90 days | cannot be bought |
@@ -251,6 +251,39 @@ ticket in §7:
   differ by 31x. The model's attacker is therefore *cheaper* than the spec's, so
   every attack number in `results/` is conservative, not optimistic.
 
+## 7.2 The bond's length is its only strength
+
+`results/bond.md` (`sra/sim/bond.py`) measures the §2 rule as a *deterrent*
+rather than as capital. A posted bond is refundable, so what an attacker loses
+is the bond at the moment a challenge proves self-dealing, and what they earn is
+the share every month until then; registration is permissionless, so a slash ends
+one identity, not the attack. The deciding number is the **break-even detection
+latency** `bond / net_monthly` — a policy deters only an attack caught faster
+than that.
+
+| policy | bond at $1k / $10k / $100k a day | break-even latency | net at L=6 months (capture 100%) |
+| --- | --- | --- | --- |
+| flat `min_bond=$1,000` | $1,000 / $1,000 / $1,000 | 0.10 / 0.01 / 0.00 months | +$61,640 / +$628,640 / +$6,298,640 |
+| §2 today: 3 months | $31,500 / $315,000 / $3,150,000 | 3.02 / 3.00 / 3.00 months | +$31,140 / +$314,640 / +$3,149,640 |
+| rolling reserve, 6 months | $63,000 / $630,000 / $6,300,000 | 6.03 / 6.00 / 6.00 months | -$360 / -$360 / -$360 |
+
+Three consequences:
+
+* the flat bond is not a defence at any stream size: at $100k/day a Sybil caught
+  within a day still nets over a million dollars in its first month;
+* the §2 bond's strength is exactly its month count and does not grow with the
+  stream — it deters only an attack caught inside one quarter, and the share map
+  itself settles quarterly, so one quarter is the minimum realistic latency;
+* at exactly the break-even latency the bond and the profit cancel and the only
+  thing left is the attacker's fee burn ($60/month for a full key swarm), which
+  is why the length has to come from measured detection latency.
+
+§7 therefore proposes `bond = max(BOND_FLOOR, L95 x monthly share / p_capture)`,
+or the same rule written as a rolling reserve that forfeits on proof (same
+strength by construction, costs working capital instead of a posted bond). Both
+carry 6 months of receivables for an honest operator at 6-month strength — 5% of
+revenue a month at a 10% cost of capital — so the FIP must state that burden.
+
 ## 8. Limits
 
 * Attribution is indexer-dependent and off the value path by design; a wrong
@@ -266,6 +299,7 @@ ticket in §7:
 ## 9. Reproduce
 
 ```
-python3 -m unittest discover -s sra/tests -t .   # 12 invariant tests
+python3 -m unittest discover -s sra/tests -t .   # 70 tests (invariants, cap, logs, bond)
 python3 -m sra.sim.run                           # quarterly scenarios + transition
+python3 scripts/bond_run.py                      # rewrites results/bond.md
 ```

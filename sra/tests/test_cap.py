@@ -152,8 +152,10 @@ class RegistryCapTest(unittest.TestCase):
             quote_client_cap([])
 
     def test_large_orchestrator_loses_when_cap_is_low(self):
-        wide = self._registry(40).shares("composite")
-        narrow = self._registry(6).shares("composite")
+        # The per-orchestrator cap flattens any single row to 35%, so the effect
+        # of the client cap is read on the map before that cap is applied.
+        wide = self._registry(40).shares("composite", apply_cap=False)
+        narrow = self._registry(6).shares("composite", apply_cap=False)
         self.assertGreater(wide["large"], narrow["large"])
         self.assertGreater(narrow["small"], 0)
 
