@@ -17,6 +17,7 @@ jobs:
       - run: python3 -m sra.sim.run
       - run: python3 scripts/calibration_run.py
       - run: python3 scripts/bond_run.py
+      - run: python3 scripts/bond_cap_run.py
       - run: git diff --exit-code sra/results results
       - run: python3 scripts/mutation_check.py
 

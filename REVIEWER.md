@@ -1,4 +1,4 @@
-# Reviewer's guide — five minutes, eight commands
+# Reviewer's guide — five minutes, nine commands
 
 This repository is a specification plus a model; nothing here needs a node, a
 wallet or a network. Every number in `SPEC.md`, `ATTACKS.md`, `README.md` and
@@ -7,12 +7,13 @@ claim instead of trusting it.
 
 ```
 git clone https://github.com/simsue-labs/sra-orchestrators && cd sra-orchestrators
-python3 -m unittest discover -s sra/tests       # 70 tests, ~7 s
+python3 -m unittest discover -s sra/tests       # 79 tests, ~11 s
 python3 -m sra.sim.run                          # results/summary.md, optimal.md
 python3 -m sra.sim.adaptive                     # results/adaptive.md
 python3 -m sra.sim.cap                          # results/cap_policy.md
 python3 scripts/calibration_run.py               # results/calibration.md + raw logs
 python3 scripts/bond_run.py                      # results/bond.md (the bond as a deterrent)
+python3 scripts/bond_cap_run.py                   # results/bond_cap.md (bond vs the attacker grid)
 python3 scripts/mutation_check.py               # 3/3 guardrail mutants caught
 ```
 
@@ -35,6 +36,7 @@ Python 3.11+, standard library only, no install step.
 | the constant cap does not break at ten times the base | `results/cap_policy.md` §2 | `sra.sim.cap` | attacker 8% of $700k |
 | the ceiling, not the multiplier, is what ages | `results/cap_policy.md` §3 (growth) | `sra.sim.cap` | at 8x a fixed 40 clips 22.4%, an unclamped quote 6.8% |
 | the §2 bond's strength is its length, not its size; a flat $1,000 deters nothing | `results/bond.md`, `sra/sim/bond.py` | `scripts/bond_run.py` | break-even latency 3.00 / 6.00 months for 3-month bond / 6-month reserve, at every stream size |
+| a proportional bond moves the capital, not the profitability | `results/bond_cap.md`, `sra/sim/bond_cap.py` | `scripts/bond_cap_run.py` | break-even pool $14,911 for 3/6/12-month bonds alike; $391,821 vs $1,567,282 locked at a $4.3M pool |
 | a bond buys at most its share, and the map still stays inside the pool | `sra/sim/registry.py::ShareBond`, `sra/tests/test_bond.py` | `unittest` | 15 bond tests pass |
 | FIP a core contributor can adopt | `FIP-DRAFT.md` | — | parameters, calls, migration |
 | an adversary budget per attack and what is not closed | `REDTEAM.md` | `sra.sim.adaptive` + `sra.sim.cap` | the rows' numbers reproduce |

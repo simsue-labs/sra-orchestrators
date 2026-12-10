@@ -20,6 +20,7 @@ from __future__ import annotations
 import unittest
 
 from sra.sim import bond
+from sra.sim import bond_cap
 from sra.sim.fixed import SCALE
 from sra.sim.registry import Registry
 
@@ -163,6 +164,43 @@ class RegistryBond(unittest.TestCase):
         shares = with_policy.shares("composite")
         self.assertEqual(with_policy.bond_shortfalls(shares), {})
         self.assertEqual(shares["a"] + shares["b"], with_policy.share_cap + shares["b"])
+
+
+class BondCapModel(unittest.TestCase):
+    """The proportional bond inside the honest-population grid search."""
+
+    def setUp(self):
+        self.pop = bond_cap.honest_population()
+
+    def test_a_flat_policy_reproduces_the_unbonded_model(self):
+        flat = bond_cap.best_response_with_bond(self.pop, 40, 4_300_000, None)
+        base = bond_cap.attacker_best_response(self.pop, 40, 4_300_000)
+        self.assertAlmostEqual(flat["profit"], base["profit"], places=6)
+        self.assertEqual(flat["share"], base["share"])
+
+    def test_a_longer_bond_locks_more_capital_at_a_big_pool(self):
+        b3 = bond_cap.best_response_with_bond(self.pop, 40, 4_300_000, bond.SpecBond(3, 5_000))
+        b12 = bond_cap.best_response_with_bond(self.pop, 40, 4_300_000, bond.SpecBond(12, 5_000))
+        self.assertGreater(b12["bond"] * 12 / 3, b3["bond"] * 3 / 3)
+        self.assertGreater(b12["spend"], b3["spend"])
+
+    def test_the_floor_binds_near_the_break_even_pool(self):
+        be = bond_cap.break_even_with_bond(self.pop, 40, bond.SpecBond(3, 5_000))
+        br = bond_cap.best_response_with_bond(self.pop, 40, be, bond.SpecBond(3, 5_000))
+        self.assertEqual(br["bond"], 5_000)
+        self.assertLess(br["share"], 0.10)
+
+    def test_length_does_not_move_the_break_even_pool(self):
+        be3 = bond_cap.break_even_with_bond(self.pop, 40, bond.SpecBond(3, 5_000))
+        be12 = bond_cap.break_even_with_bond(self.pop, 40, bond.SpecBond(12, 5_000))
+        self.assertAlmostEqual(be3, be12, places=0)
+
+    def test_a_high_carrying_cost_raises_the_break_even_pool(self):
+        low = bond_cap.break_even_with_bond(self.pop, 40, bond.SpecBond(3, 5_000),
+                                            cost_of_capital=0.025)
+        high = bond_cap.break_even_with_bond(self.pop, 40, bond.SpecBond(3, 5_000),
+                                             cost_of_capital=0.10)
+        self.assertGreater(high, low * 1.5)
 
 
 if __name__ == "__main__":

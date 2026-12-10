@@ -310,4 +310,5 @@ revenue a month at a 10% cost of capital — so the FIP must state that burden.
 python3 -m unittest discover -s sra/tests -t .   # 70 tests (invariants, cap, logs, bond)
 python3 -m sra.sim.run                           # quarterly scenarios + transition
 python3 scripts/bond_run.py                      # rewrites results/bond.md
+python3 scripts/bond_cap_run.py                  # rewrites results/bond_cap.md
 ```
