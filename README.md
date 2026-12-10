@@ -69,6 +69,19 @@ agree, which is the M2 acceptance criterion in miniature.
 * The bond floor has to be re-quoted as FIL moves; that is left as an open
   parameter, not hidden.
 
+## Mutation check
+
+A suite that cannot fail proves nothing. `python3 scripts/mutation_check.py` applies one mutant at a
+time to a guardrail or the indexer, runs the suite that must notice, and restores the source:
+
+| mutant | what it breaks | caught by |
+|---|---|---|
+| `bond-floor-ignored` | an under-bonded orchestrator is admitted | `test_registry` |
+| `pair-reused` | one payer pair backs two identities (Sybil) | `test_registry` |
+| `retention-follows-arrival` | a shuffled replay changes retention and the map | `test_indexer` |
+
+Last run 2026-12-11: 3/3 caught.
+
 ## Limits
 
 Off-chain attribution stays off the value path (a wrong map costs the proposer
