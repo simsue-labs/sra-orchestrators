@@ -193,8 +193,13 @@ The reference model and its tests are in this repository:
   base: the ratio is 0.49x at a 40% cap, 0.70x at 12% and 0.84x at 6%, and doubling
   demand leaves it at 0.51x. A bond cannot close it (`results/bond_cap.md`: the bond
   length moves the capital locked and leaves the break-even unchanged). A FIP that
-  adopts this design should add `P_open <= k x F_honest` with `k` re-quoted
-  quarterly (0.5 at the 40% cap), or state which attack it has accepted.
+  adopts this design should add `P_open <= k x F_honest`, and this draft does:
+  `GATE_K` is a parameter (`SPEC.md` §7) with a *re-quote rule*, not a constant —
+  `sra/sim/gatepolicy.py` floors the measured ratio to a 0.05 step (0.45 at the 40%
+  cap, 0.70 at 12%, 0.80 at 6% on the default population), caps it at 0.9, and
+  expires the quote after 90 days so it is remeasured with the same attribution that
+  scores the map (`results/gate_policy.md`). A draft that keeps `k` fixed is quoting
+  a measurement from the day it was taken.
 * **The bond's months are not a Sybil defence.** `results/bond.md` computes the
   break-even detection latency: at `bond = 3 x the share's payout` it is 3.00 months
   at every stream size, so the rule deters only an attack caught inside one quarter.
