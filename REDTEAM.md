@@ -42,7 +42,9 @@ client upkeep and bond carry.
    as independent. A cross-identity correlation test on payer graphs would be the
    first instrument; it is not implemented.
 3. **Attribution integrity.** The indexer is a reference implementation over
-   modelled `RailSettled` events. It has not run against Calibration events, so
+   raw `RailSettled` logs decoded by `sra/sim/logdecode.py` (fixtures in
+`results/calibration_logs.jsonl`). It has not read an *archived* Calibration
+range, because the reset removed it, so
    an attribution bug would currently be found by the challenge window, not by
    this repository.
 4. **Bond staleness.** `BOND_FLOOR` is a constant; a violent FIL price move

@@ -20,6 +20,12 @@ no production contracts and no governance vote (out of scope per the RFP).
   tagging, `ReplaceAddress` semantics.
 * A reference indexer that rebuilds the share map for a quarter from Filecoin
   Pay settlement events on Calibration, with the raw events committed.
+  **Front end delivered** (`sra/sim/logdecode.py`: `RailCreated`/`RailSettled`
+  decoded from raw logs, split mismatches and unknown rails refused with
+  reasons) and a run of it (`scripts/calibration_run.py` →
+  `results/calibration.md`, raw events in `results/calibration_logs.jsonl`).
+  The logs are synthesised because Calibration was reset; reading a real range
+  needs an archive endpoint and a block range, not new code.
 * An optimising attacker (chooses spend per quarter, including splitting across
   identities), honest demand growth and churn, and sensitivity over fee rate,
   ticket size, client cap, bond floor, EMA half-life and stream size.

@@ -15,6 +15,7 @@ jobs:
           python-version: "3.12"
       - run: python3 -m unittest discover -s sra/tests -t . -v
       - run: python3 -m sra.sim.run
-      - run: git diff --exit-code sra/results
+      - run: python3 scripts/calibration_run.py
+      - run: git diff --exit-code sra/results results
       - run: python3 scripts/mutation_check.py
 

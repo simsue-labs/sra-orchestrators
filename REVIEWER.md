@@ -1,4 +1,4 @@
-# Reviewer's guide — five minutes, six commands
+# Reviewer's guide — five minutes, seven commands
 
 This repository is a specification plus a model; nothing here needs a node, a
 wallet or a network. Every number in `SPEC.md`, `ATTACKS.md`, `README.md` and
@@ -7,10 +7,11 @@ claim instead of trusting it.
 
 ```
 git clone https://github.com/simsue-labs/sra-orchestrators && cd sra-orchestrators
-python3 -m unittest discover -s sra/tests       # 45 tests, ~7 s
+python3 -m unittest discover -s sra/tests       # 54 tests, ~7 s
 python3 -m sra.sim.run                          # results/summary.md, optimal.md
 python3 -m sra.sim.adaptive                     # results/adaptive.md
 python3 -m sra.sim.cap                          # results/cap_policy.md
+python3 scripts/calibration_run.py               # results/calibration.md + raw logs
 python3 scripts/mutation_check.py               # 3/3 guardrail mutants caught
 ```
 
@@ -28,6 +29,8 @@ Python 3.11+, standard library only, no install step.
 | `C_CAP = ceil(1.5 x p90)` beats the constant and the median rule | `results/cap_policy.md`, `SPEC.md` §3.2 | `sra.sim.cap` | break-even $21.2k, honest clip 8.5% |
 | the registry honours a quoted cap, not just the constant | `sra/sim/registry.py::quote_client_cap` | `unittest` | `test_large_orchestrator_loses_when_cap_is_low` |
 | the map is a function of the events, not of their arrival order | `sra/sim/indexer.py` | `unittest` | shuffled replay gives the same flows (100 seeds) |
+| the map is rebuilt from **raw logs**, not modelled events | `sra/sim/logdecode.py`, `results/calibration.md` | `scripts/calibration_run.py` | 1,376 logs -> 1,308 settlements, 1 refused by name, same map under all four metrics as the modelled path |
+| a share's price, in the run's own numbers | `results/calibration.md` | `scripts/calibration_run.py` | 40 minimum-ticket keys out-earn 25 honest clients for $360 a quarter |
 | the constant cap does not break at ten times the base | `results/cap_policy.md` §2 | `sra.sim.cap` | attacker 8% of $700k |
 | the ceiling, not the multiplier, is what ages | `results/cap_policy.md` §3 (growth) | `sra.sim.cap` | at 8x a fixed 40 clips 22.4%, an unclamped quote 6.8% |
 | FIP a core contributor can adopt | `FIP-DRAFT.md` | — | parameters, calls, migration |
@@ -40,8 +43,9 @@ arithmetic, the invariant suite, the attacker models, the cap study, and the FIP
 draft.
 
 Not finished, and said so where it matters: the attribution indexer is a
-reference implementation, not run against Calibration settlement events yet
-(M2); the honest population in the cap study is a modelled long tail, not
+reference implementation with a raw-log front end (`sra/sim/logdecode.py`) and a
+committed run (`results/calibration.md`), but the logs it reads are synthesised —
+Calibration was reset, so a real range needs an archive endpoint (M2); the honest population in the cap study is a modelled long tail, not
 measured SRA data (M2); the migration has not been executed anywhere. `SPEC.md`
 §8 lists the limits, and `results/cap_policy.md` records where the cap model
 contradicts the draft's earlier guess rather than tuning the guess away.
