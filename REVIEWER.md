@@ -1,4 +1,4 @@
-# Reviewer's guide — five minutes, five commands
+# Reviewer's guide — five minutes, six commands
 
 This repository is a specification plus a model; nothing here needs a node, a
 wallet or a network. Every number in `SPEC.md`, `ATTACKS.md`, `README.md` and
@@ -11,6 +11,7 @@ python3 -m unittest discover -s sra/tests       # 45 tests, ~7 s
 python3 -m sra.sim.run                          # results/summary.md, optimal.md
 python3 -m sra.sim.adaptive                     # results/adaptive.md
 python3 -m sra.sim.cap                          # results/cap_policy.md
+python3 scripts/mutation_check.py               # 3/3 guardrail mutants caught
 ```
 
 Python 3.11+, standard library only, no install step.
