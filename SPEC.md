@@ -292,6 +292,22 @@ strength by construction, costs working capital instead of a posted bond). Both
 carry 6 months of receivables for an honest operator at 6-month strength — 5% of
 revenue a month at a 10% cost of capital — so the FIP must state that burden.
 
+## 7.3 The gate RFP 4 does not state
+
+`results/gate.md` sets the attacker's break-even stream beside the fees honest
+operators pay. The ratio `break_even_pool / F_honest` is below 1 at every cap the
+draft might choose — **0.49 at 40%, 0.70 at 12%, 0.84 at 6%** on the default honest
+population — so the attack pays even when the pool is worth less than the honest fee
+base. Doubling demand leaves it at 0.51x, so scale does not fix it, and
+`results/bond_cap.md` shows the bond cannot either (it moves the capital locked, not
+the break-even).
+
+RFP 4 therefore needs the gate RFP 5 writes down: `P_open <= k x F_honest`, with `k`
+re-quoted quarterly from the attribution (0.5 at a 40% cap, ceiling 0.9 until a
+measured population says otherwise). Everything else in this specification — the
+bond, the cap, the composite — decides *who* shares the pool; the gate decides
+whether there is a pool worth attacking.
+
 ## 8. Limits
 
 * Attribution is indexer-dependent and off the value path by design; a wrong
@@ -311,4 +327,5 @@ python3 -m unittest discover -s sra/tests -t .   # 70 tests (invariants, cap, lo
 python3 -m sra.sim.run                           # quarterly scenarios + transition
 python3 scripts/bond_run.py                      # rewrites results/bond.md
 python3 scripts/bond_cap_run.py                  # rewrites results/bond_cap.md
+python3 scripts/gate4_run.py                     # rewrites results/gate.md (RFP 4's missing gate)
 ```

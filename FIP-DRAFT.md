@@ -188,6 +188,18 @@ The reference model and its tests are in this repository:
   mechanism addresses rings that pay only themselves.
 * Fee-waived rails must be excluded from `F_i`, or the fee term stops
   discriminating.
+* **The pool needs a gate against honest demand, and this draft does not have one.**
+  `results/gate.md` measures the attacker's break-even stream beside the honest fee
+  base: the ratio is 0.49x at a 40% cap, 0.70x at 12% and 0.84x at 6%, and doubling
+  demand leaves it at 0.51x. A bond cannot close it (`results/bond_cap.md`: the bond
+  length moves the capital locked and leaves the break-even unchanged). A FIP that
+  adopts this design should add `P_open <= k x F_honest` with `k` re-quoted
+  quarterly (0.5 at the 40% cap), or state which attack it has accepted.
+* **The bond's months are not a Sybil defence.** `results/bond.md` computes the
+  break-even detection latency: at `bond = 3 x the share's payout` it is 3.00 months
+  at every stream size, so the rule deters only an attack caught inside one quarter.
+  The parameter should be `L95 detection latency / capture probability`, or the same
+  strength as a rolling reserve that forfeits on proof.
 
 ## Copyright
 
