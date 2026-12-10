@@ -1,5 +1,11 @@
 # sra-orchestrators — permissionless admission and a share metric that costs money to fake
 
+**One line:** what an SRA orchestrator may earn should cost money to fake — a bonded registry, a composite share metric and a deterministic attribution path for Filecoin's FIP-0118 Phase 2.
+
+**60-second start** (no dependencies, Python 3.10+): `python3 -m unittest discover -s sra/tests -t .` → `98 tests OK`; then `python3 -m sra.sim.cap` → `results/cap_policy.md`.
+
+**Read next:** [REVIEWER.md](REVIEWER.md) (every claim → file → command in five minutes) · [FIP-DRAFT.md](FIP-DRAFT.md) · [results/gate_policy.md](results/gate_policy.md) (the gate, as a quarterly quote).
+
 Response to **Filecoin Public Goods Funding, R&D RFP 4: Permissionless
 Orchestrators in the SRA (FIP-0118 Phase 2)**.
 
