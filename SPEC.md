@@ -126,6 +126,11 @@ Three conclusions, each pinned by a test:
    each identity bring its own paying clients — which is why the bond's carrying
    cost is in the model, and why admission cost, not the cap, is the lever.
 
+The registry carries the choice: `Registry(..., client_cap=...)`, with
+`quote_client_cap(counts)` deriving `ceil(1.5 x p90)` from a quarter's client
+counts (clamped to `[6, 40]`). The constant 40 stays the default, so a chain that
+has not yet voted on a parameter file keeps today's behaviour.
+
 At ten times the honest base (400 orchestrators, 1,570 clients) the constant 40
 still held the attacker to 8% at $700k/quarter; the relative rule kept a 37%
 higher break-even. Neither breaks, so the choice is about honest distortion, not

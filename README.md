@@ -13,7 +13,7 @@ SPEC.md        registry, bond, metric, scoring, transition, FIP contents
 ATTACKS.md     wash, Sybil, cartel, slashing and transition gaming, with numbers
 FIP-DRAFT.md   a FIP a core contributor can adopt: registry, metric, map, migration
 sra/sim/       the registry and share-map model (exact fixed point)
-sra/tests/     invariant suite, randomised ops, indexer agreement, cap model (35 tests)
+sra/tests/     invariant suite, randomised ops, indexer agreement, cap model (38 tests)
 sra/results/   generated tables
 REVIEWER.md    the five commands that reproduce every number
 ```

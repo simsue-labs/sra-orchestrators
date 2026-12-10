@@ -127,3 +127,37 @@ class AttackerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RegistryCapTest(unittest.TestCase):
+    """The registry must honour the quoted cap, not only the standalone model."""
+
+    def _registry(self, cap):
+        from sra.sim.registry import Registry
+        reg = Registry(min_bond=1_000, client_cap=cap)
+        for oid, clients in (("small", 2), ("large", 40)):
+            reg.register(oid, 2_000, [(f"p{oid}", f"o{oid}")], 0)
+            reg.orchestrators[oid].fees = 100.0
+            reg.orchestrators[oid].clients = float(clients)
+            reg.orchestrators[oid].retention = 0.5
+        return reg
+
+    def test_quoted_cap_clamps_and_follows_p90(self):
+        from sra.sim.registry import quote_client_cap
+        self.assertEqual(quote_client_cap([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 14)
+        self.assertEqual(quote_client_cap([1, 1, 1]), 6)            # floor
+        self.assertEqual(quote_client_cap([100] * 10), 40)          # ceiling
+        with self.assertRaises(ValueError):
+            quote_client_cap([])
+
+    def test_large_orchestrator_loses_when_cap_is_low(self):
+        wide = self._registry(40).shares("composite")
+        narrow = self._registry(6).shares("composite")
+        self.assertGreater(wide["large"], narrow["large"])
+        self.assertGreater(narrow["small"], 0)
+
+    def test_shares_still_sum_to_the_stream(self):
+        from sra.sim.fixed import SCALE
+        out = self._registry(6).shares("composite")
+        self.assertLessEqual(sum(out.values()), SCALE)
+        self.assertGreater(sum(out.values()), 0)

@@ -23,6 +23,7 @@ All arithmetic is exact integer arithmetic on 1e-18 shares.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from .fixed import SCALE, InvariantError, checked_weights
@@ -30,6 +31,26 @@ from .fixed import SCALE, InvariantError, checked_weights
 MAX_STEP_BPS = 2_000          # a share cannot fall by more than 20% of itself per quarter
 MIN_SHARE = SCALE // 10_000   # dust floor: 0.01% of the stream
 CLIENT_CAP = 40
+CAP_FLOOR = 6
+CAP_MULTIPLE = 1.5      # C_CAP = ceil(CAP_MULTIPLE x p90 of trailing-quarter client counts)
+
+
+def quote_client_cap(client_counts: list[int], multiple: float = CAP_MULTIPLE,
+                     floor: int = CAP_FLOOR, ceiling: int = CLIENT_CAP) -> int:
+    """The relative cap SPEC.md §3.2 recommends, quoted from a quarter's counts.
+
+    Measured by `sra/sim/cap.py`: raising the cap costs the attacker more, but a
+    cap below the honest tail clips legitimate orchestrators, so the basis is the
+    90th percentile rather than the median and the result is clamped.
+    """
+    if not client_counts:
+        raise ValueError("no client counts to quote from")
+    if multiple <= 0 or floor < 1 or ceiling < floor:
+        raise ValueError("need multiple > 0 and 1 <= floor <= ceiling")
+    xs = sorted(client_counts)
+    p90 = xs[min(len(xs) - 1, max(0, math.ceil(0.9 * len(xs)) - 1))]
+    return int(min(ceiling, max(floor, math.ceil(multiple * p90))))
+
 
 METRICS = ("fpv", "fees", "clients", "composite")
 
@@ -47,7 +68,7 @@ class Orchestrator:
     slashed: bool = False
     defending: bool = False     # set while a self-dealing challenge is open
 
-    def score(self, metric: str) -> float:
+    def score(self, metric: str, client_cap: int = CLIENT_CAP) -> float:
         if self.slashed:
             return 0.0
         if metric == "fpv":
@@ -58,15 +79,21 @@ class Orchestrator:
             return self.clients
         if metric == "composite":
             return (max(self.fees, 0.0) ** 0.5
-                    * min(max(self.clients, 0.0), CLIENT_CAP) ** 0.5
+                    * min(max(self.clients, 0.0), float(client_cap)) ** 0.5
                     * (1.0 + max(0.0, min(1.0, self.retention))))
         raise ValueError(metric)
 
 
 class Registry:
     def __init__(self, min_bond: int, burn_share: int = SCALE // 1000,
-                 share_cap: int = SCALE * 35 // 100) -> None:
+                 share_cap: int = SCALE * 35 // 100,
+                 client_cap: int = CLIENT_CAP) -> None:
         self.min_bond = min_bond
+        # Per-identity client credit. SPEC.md §3.2 quotes this from the trailing
+        # quarter (quote_client_cap); the constant remains the default.
+        if client_cap < 1:
+            raise ValueError("client_cap must be positive")
+        self.client_cap = client_cap
         self.burn_share = burn_share      # never distributed, always burned
         # No single orchestrator may hold more than this share of the stream.
         # The best-response analysis (sra/sim/adaptive.py) shows why: without a
@@ -119,7 +146,7 @@ class Registry:
     def shares(self, metric: str, prev: dict[str, int] | None = None) -> dict[str, int]:
         if metric not in METRICS:
             raise ValueError(metric)
-        live = {oid: o.score(metric) for oid, o in self.orchestrators.items()
+        live = {oid: o.score(metric, self.client_cap) for oid, o in self.orchestrators.items()
                 if not o.slashed}
         live = {oid: s for oid, s in live.items() if s > 0}
         pool = SCALE - self.burn_share
