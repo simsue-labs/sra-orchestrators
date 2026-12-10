@@ -4,7 +4,7 @@
 
 **60-second start** (no dependencies, Python 3.10+): `python3 -m unittest discover -s sra/tests -t .` → `102 tests OK`; then `python3 -m sra.sim.cap` → `results/cap_policy.md`.
 
-**Read next:** [REVIEWER.md](REVIEWER.md) (every claim → file → command in five minutes) · [FIP-DRAFT.md](FIP-DRAFT.md) · [results/gate_policy.md](results/gate_policy.md) (the gate, as a quarterly quote).
+**Read next:** [DECISION-BRIEF.md](DECISION-BRIEF.md) (one page for governance: the two parameters that carry the design) · [REVIEWER.md](REVIEWER.md) (every claim → file → command in five minutes) · [FIP-DRAFT.md](FIP-DRAFT.md).
 
 Response to **Filecoin Public Goods Funding, R&D RFP 4: Permissionless
 Orchestrators in the SRA (FIP-0118 Phase 2)**.

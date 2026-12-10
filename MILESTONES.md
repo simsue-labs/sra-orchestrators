@@ -44,7 +44,7 @@ no production contracts and no governance vote (out of scope per the RFP).
 * A red-team pass with an explicit adversary budget per attack and the parameter
   change that closes it (`REDTEAM.md`: ten budgets, four honest gaps).
 * Two independent reviews with published responses.
-* A 30-minute walkthrough and a one-page decision brief for SRA Governance
+* ~~A one-page decision brief~~ — **written** (`DECISION-BRIEF.md`: bond, gate, migration, what could go wrong); a 30-minute walkthrough recording sits with it
   covering the bond floor and the migration plan.
 * Acceptance: a reader who has not seen this repository can implement the
   registry and the map from the FIP draft alone.
