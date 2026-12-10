@@ -12,8 +12,8 @@ independent paths, not the economics of a particular month.
 | orchestrator | volume $ | fees $ | clients | retention | share (composite) |
 | --- | --- | --- | --- | --- | --- |
 | h1 | 54,000 | 270 | 25 | 100% | 35.00% |
-| h2 | 72,000 | 360 | 40 | 100% | 35.70% |
-| h3 | 600,000 | 3,000 | 1 | 100% | 29.20% |
+| h2 | 72,000 | 360 | 40 | 100% | 35.00% |
+| h3 | 600,000 | 3,000 | 1 | 100% | 29.90% |
 
 ## Refusals, with the reason kept
 
@@ -24,8 +24,8 @@ independent paths, not the economics of a particular month.
 | orchestrator | fees $/day | share | $/day per 1% of share |
 | --- | --- | --- | --- |
 | h1 | 2.25 | 35.0% | 0.06 |
-| h2 | 3.00 | 35.7% | 0.08 |
-| h3 | 25.00 | 29.2% | 0.86 |
+| h2 | 3.00 | 35.0% | 0.09 |
+| h3 | 25.00 | 29.9% | 0.84 |
 
 For h1 the fees are paid by its clients: an honest operator spends nothing to earn
 its share, so h1's row is a reference, not an attack. The attack rows are h2 and h3,
@@ -74,3 +74,13 @@ the M2 acceptance criterion in miniature.
 The two conversion choices a reader should challenge: amounts are assumed to be a
 6-decimal USD stablecoin, and epochs are floored to days. Both are stated in
 `sra/sim/logdecode.py` rather than hidden in a constant.
+
+## A cap that was exceeded by 0.7 points
+
+Fixing the water-fill in `Registry._apply_cap` (a share could be handed back past
+its own cap when the excess was redistributed proportionally, and two capped
+orchestrators could pass the surplus back and forth) changes two rows above:
+h2 now reads 35.00% instead of 35.70%. The cap is what the SPEC promises, so the
+earlier row was a model bug, not a looser cap; every ordering and conclusion in
+this file is unchanged, and `sra/tests/test_cap.py` now reads the map before the
+cap when it asks what the client cap does to one orchestrator's weight.
