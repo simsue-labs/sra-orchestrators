@@ -1,0 +1,227 @@
+[
+  {
+    "policy": "abs40",
+    "label": "absolute 40 (draft)",
+    "cap": 40,
+    "median_clients": 2.0,
+    "total_clients": 157,
+    "honest_top_client": 28,
+    "break_even_pool": 14911.0,
+    "pool_10000": {
+      "share": 0.019,
+      "spend": 285.0,
+      "profit": -95.0,
+      "identities": 1,
+      "clients": 40
+    },
+    "pool_70000": {
+      "share": 0.329,
+      "spend": 9480.0,
+      "profit": 13573.0,
+      "identities": 8,
+      "clients": 40
+    },
+    "pool_100000": {
+      "share": 0.329,
+      "spend": 9480.0,
+      "profit": 23453.0,
+      "identities": 8,
+      "clients": 40
+    },
+    "pool_735000": {
+      "share": 0.608,
+      "spend": 81480.0,
+      "profit": 365606.0,
+      "identities": 8,
+      "clients": 40
+    },
+    "distortion": {
+      "truncated": 0,
+      "score_removed_pct": 0.0,
+      "top1_share_uncapped": 0.2045,
+      "top1_share_capped": 0.2045,
+      "gini_uncapped": 0.5516,
+      "gini_capped": 0.5516
+    }
+  },
+  {
+    "policy": "rel2med",
+    "label": "2x median (SPEC suggestion)",
+    "cap": 6,
+    "median_clients": 2.0,
+    "total_clients": 157,
+    "honest_top_client": 28,
+    "break_even_pool": 25237.0,
+    "pool_10000": {
+      "share": 0.005,
+      "spend": 164.0,
+      "profit": -113.0,
+      "identities": 1,
+      "clients": 6
+    },
+    "pool_70000": {
+      "share": 0.115,
+      "spend": 3472.0,
+      "profit": 4564.0,
+      "identities": 8,
+      "clients": 6
+    },
+    "pool_100000": {
+      "share": 0.191,
+      "spend": 9072.0,
+      "profit": 10072.0,
+      "identities": 8,
+      "clients": 6
+    },
+    "pool_735000": {
+      "share": 0.428,
+      "spend": 81072.0,
+      "profit": 233617.0,
+      "identities": 8,
+      "clients": 6
+    },
+    "distortion": {
+      "truncated": 6,
+      "score_removed_pct": 19.67,
+      "top1_share_uncapped": 0.2045,
+      "top1_share_capped": 0.1179,
+      "gini_uncapped": 0.5516,
+      "gini_capped": 0.4584
+    }
+  },
+  {
+    "policy": "rel15p90",
+    "label": "1.5x p90 (proposed)",
+    "cap": 12,
+    "median_clients": 2.0,
+    "total_clients": 157,
+    "honest_top_client": 28,
+    "break_even_pool": 21163.0,
+    "pool_10000": {
+      "share": 0.006,
+      "spend": 173.0,
+      "profit": -110.0,
+      "identities": 1,
+      "clients": 12
+    },
+    "pool_70000": {
+      "share": 0.227,
+      "spend": 9144.0,
+      "profit": 6754.0,
+      "identities": 8,
+      "clients": 12
+    },
+    "pool_100000": {
+      "share": 0.227,
+      "spend": 9144.0,
+      "profit": 13568.0,
+      "identities": 8,
+      "clients": 12
+    },
+    "pool_735000": {
+      "share": 0.482,
+      "spend": 81144.0,
+      "profit": 272881.0,
+      "identities": 8,
+      "clients": 12
+    },
+    "distortion": {
+      "truncated": 2,
+      "score_removed_pct": 8.47,
+      "top1_share_uncapped": 0.2045,
+      "top1_share_capped": 0.1463,
+      "gini_uncapped": 0.5516,
+      "gini_capped": 0.5131
+    }
+  },
+  {
+    "policy": "rel2p90",
+    "label": "2x p90",
+    "cap": 16,
+    "median_clients": 2.0,
+    "total_clients": 157,
+    "honest_top_client": 28,
+    "break_even_pool": 19520.0,
+    "pool_10000": {
+      "share": 0.007,
+      "spend": 179.0,
+      "profit": -109.0,
+      "identities": 1,
+      "clients": 16
+    },
+    "pool_70000": {
+      "share": 0.246,
+      "spend": 9192.0,
+      "profit": 8053.0,
+      "identities": 8,
+      "clients": 16
+    },
+    "pool_100000": {
+      "share": 0.246,
+      "spend": 9192.0,
+      "profit": 15444.0,
+      "identities": 8,
+      "clients": 16
+    },
+    "pool_735000": {
+      "share": 0.508,
+      "spend": 81192.0,
+      "profit": 292398.0,
+      "identities": 8,
+      "clients": 16
+    },
+    "distortion": {
+      "truncated": 1,
+      "score_removed_pct": 4.99,
+      "top1_share_uncapped": 0.2045,
+      "top1_share_capped": 0.1627,
+      "gini_uncapped": 0.5516,
+      "gini_capped": 0.5293
+    }
+  },
+  {
+    "policy": "nocap",
+    "label": "no cap",
+    "cap": 1000000,
+    "median_clients": 2.0,
+    "total_clients": 157,
+    "honest_top_client": 28,
+    "break_even_pool": 10369.0,
+    "pool_10000": {
+      "share": 0.07,
+      "spend": 725.0,
+      "profit": -26.0,
+      "identities": 1,
+      "clients": 200
+    },
+    "pool_70000": {
+      "share": 0.523,
+      "spend": 11400.0,
+      "profit": 25235.0,
+      "identities": 8,
+      "clients": 200
+    },
+    "pool_100000": {
+      "share": 0.523,
+      "spend": 11400.0,
+      "profit": 40936.0,
+      "identities": 8,
+      "clients": 200
+    },
+    "pool_735000": {
+      "share": 0.776,
+      "spend": 83400.0,
+      "profit": 487254.0,
+      "identities": 8,
+      "clients": 200
+    },
+    "distortion": {
+      "truncated": 0,
+      "score_removed_pct": 0.0,
+      "top1_share_uncapped": 0.2045,
+      "top1_share_capped": 0.2045,
+      "gini_uncapped": 0.5516,
+      "gini_capped": 0.5516
+    }
+  }
+]

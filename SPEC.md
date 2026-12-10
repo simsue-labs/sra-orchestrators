@@ -89,10 +89,47 @@ of fees and 157 clients (`results/adaptive.md`):
 | client count | $237 | forty keys cost $60/quarter |
 | composite | $4.3k | **worse than fees here**: with 157 honest clients, `C_CAP = 40` is cheap to fill |
 
-That last row is why `C_CAP` is listed as an open parameter: a constant cap is
-too generous when the honest client base is large. A relative cap (twice the
-median honest client count, re-quoted quarterly) is the recommended direction
-and is deliberately not modelled yet.
+That last row is why `C_CAP` is an open parameter. Modelling the choice
+(`results/cap_policy.md`, `sra/sim/cap.py`) changes the recommendation: a rule
+of "twice the median" is **not** the fix, because the honest side is a long
+tail (40 orchestrators, median 2 clients, 90th percentile 8) and a median-based
+cap clips six of the forty and removes 19.7% of honest score, moving 8 points of
+the stream away from the largest honest orchestrator.
+
+### 3.2 Setting `C_CAP`: absolute, median-based, percentile-based
+
+The model holds the honest population at the reference demand, gives the
+attacker up to eight identities (a per-orchestrator rule cannot stop splitting),
+and charges it fees, client upkeep and the bond's carrying cost
+($5,000 locked, 10% APR). Shares are after the 35% per-orchestrator cap.
+
+| policy | cap | break-even stream/q | attack at $70k/q | honest score clipped |
+| --- | --- | --- | --- | --- |
+| absolute 40 (draft) | 40 | $14.9k | $13.6k profit, 33% | 0% |
+| 2x median (the earlier suggestion) | 6 | $25.2k | $4.6k profit, 12% | 19.7% |
+| 1.5x p90 (**recommended**) | 12 | $21.2k | $6.8k profit, 23% | 8.5% |
+| 2x p90 | 16 | $19.5k | $8.1k profit, 25% | 5.0% |
+| no cap | — | $10.4k | $25.2k profit, 52% | 0% |
+
+Three conclusions, each pinned by a test:
+
+1. **The cap is worth having.** Removing it drops the attack's break-even from
+   $14.9k to $10.4k and doubles its take at $70k to 52%.
+2. **Quote it from the tail, not the median.** `C_CAP = ceil(1.5 x p90)` of the
+   trailing quarter's client counts, clamped to `[6, 40]`, raises the break-even
+   42% above the constant while clipping 8.5% of honest score instead of 19.7%.
+   A median basis doubles the attacker's cost but taxes legitimate scale; that
+   trade needs a governance decision, not an implicit default.
+3. **A per-orchestrator cap is not a bound on the attacker.** In every policy
+   the best response splits into eight identities and holds 23-52% of the
+   stream at $70k. What limits splitting is the bond and the requirement that
+   each identity bring its own paying clients — which is why the bond's carrying
+   cost is in the model, and why admission cost, not the cap, is the lever.
+
+At ten times the honest base (400 orchestrators, 1,570 clients) the constant 40
+still held the attacker to 8% at $700k/quarter; the relative rule kept a 37%
+higher break-even. Neither breaks, so the choice is about honest distortion, not
+about the base growing.
 
 The uncapped comparison — where a metric's score is proportional to its share —
 is in `results/optimal.md` and shows the same ordering over a wider range.
@@ -172,7 +209,7 @@ plan:    0% → 25% → 50% → 75% → 100%   (one step per quarter)
 | `BOND_FLOOR` | $5,000 equivalent | one quarter of a mid-sized share |
 | `κ` | 1.0 | bond ≥ one quarter of the share's payout |
 | `MIN_TICKET` | $100/month | Sybil floor per counted client |
-| `C_CAP` | 40 | Sybil ceiling |
+| `C_CAP` | `ceil(1.5 x p90)`, clamped to `[6, 40]` | Sybil ceiling; re-quoted quarterly from on-chain client counts (absolute 40 if governance prefers a constant) |
 | retention window | 90 days | cannot be bought |
 | EMA half-life | 30 days | smoothing |
 | challenge window | 2 days | within the timelock |

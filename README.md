@@ -13,7 +13,7 @@ SPEC.md        registry, bond, metric, scoring, transition, FIP contents
 ATTACKS.md     wash, Sybil, cartel, slashing and transition gaming, with numbers
 FIP-DRAFT.md   a FIP a core contributor can adopt: registry, metric, map, migration
 sra/sim/       the registry and share-map model (exact fixed point)
-sra/tests/     invariant suite, randomised ops, indexer agreement (18 tests)
+sra/tests/     invariant suite, randomised ops, indexer agreement, cap model (35 tests)
 sra/results/   generated tables
 ```
 
@@ -32,8 +32,14 @@ With a profit-maximising attacker and the 35% per-orchestrator cap
 | composite | $4.3k | 35% |
 
 The cap, not the metric, bounds the share; the metric sets the price. The
-composite's client cap is a constant 40 and therefore too cheap when the honest
-base has 157 clients — flagged as an open parameter, not hidden.
+client cap is therefore modelled rather than assumed (`results/cap_policy.md`,
+`sra/sim/cap.py`): against a long-tail honest population (40 orchestrators,
+median 2 clients, p90 8) a cap quoted as `ceil(1.5 x p90)` lifts the attack
+break-even from $14.9k to $21.2k per quarter while clipping 8.5% of honest
+score, whereas "twice the median" lifts it to $25.2k but clips 19.7% and moves
+8 points of the stream off the largest honest orchestrator. The model also
+shows the 35% per-orchestrator cap is not a bound on an attacker that splits
+into identities: the bond, not the cap, is what limits splitting.
 
 And the honest side: migrating from FPV to the composite moves the largest
 honest orchestrator from 16% to 33% of the stream while the wash trader falls

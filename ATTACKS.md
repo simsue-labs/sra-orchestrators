@@ -28,11 +28,13 @@ Three readings, and one of them argues against the design.
    candidate by itself.
 3. **The composite's client term is too cheap when the honest base is large.**
    Against 157 honest clients, forty keys take 20% of the client term for very
-   little money, so the composite's break-even ($4.3k) is *better for the
-   attacker* than the fee metric's ($30.6k). That is a defect in a constant
-   `C_CAP`; the fix is to make the client cap relative (e.g. twice the median
-   honest client count, re-quoted quarterly), which is listed as an open
-   parameter in SPEC.md §8. The finding is reported rather than tuned away.
+   little money, so the composite's break-even ($4.3k in the aggregate model)
+   is *better for the attacker* than the fee metric's ($30.6k). Modelling the
+   cap itself (`results/cap_policy.md`) shows the fix is narrower than "make it
+   relative": a 1.5x p90 cap raises the attack break-even from $14.9k to $21.2k
+   while clipping 8.5% of honest score, whereas a 2x median cap raises it to
+   $25.2k but clips 19.7% and moves 8 points of the stream off the largest
+   honest orchestrator. The trade is reported rather than tuned away.
 
 ## 1. Wash trading
 
@@ -51,10 +53,15 @@ floor, and the fact that fees are burned rather than recycled to the attacker.
   set needs *distinct payers* with real settlements. Each extra orchestrator
   locks another bond and earns nothing until it has its own paying clients.
 * **Client Sybil.** Splitting one payer into `n` keys multiplies the client term
-  by `sqrt(n)` but costs `n × MIN_TICKET × φ` per month; `C_CAP` bounds `n`. The
-  simulation's Sybil attacker takes 10% of the stream under the composite and
-  breaks even only on a $60k/quarter stream — and it must keep 40 clients paying
-  every month to stay there.
+  by `sqrt(n)` but costs `n × MIN_TICKET × φ` per month; `C_CAP` bounds `n` per
+  identity. The simulation's Sybil attacker takes 10% of the stream under the
+  composite and breaks even only on a $60k/quarter stream — and it must keep 40
+  clients paying every month to stay there.
+* **Splitting the orchestrator, not the client.** A per-orchestrator cap is not
+  a bound on a multi-identity attacker: the best response in `cap_policy.md`
+  splits into eight identities and holds 23-52% of a $70k/quarter stream. The
+  binding cost is the bond ($5,000 locked per identity, carried at 10% APR in
+  the model) plus each identity's own paying clients, not the share cap.
 
 ## 3. Cartel
 

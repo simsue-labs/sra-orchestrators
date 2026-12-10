@@ -1,0 +1,129 @@
+"""Invariants and claims for the client-cap model (`sra/sim/cap.py`).
+
+Each test pins one statement the report makes, so a reader can check the prose
+against code that fails when the statement stops being true.
+"""
+
+import math
+import unittest
+
+from sra.sim.cap import (BOND, BOND_RATE_Q, C_FLOOR, C_MAX, CLIENT_COST,
+                         TOTAL_CLIENTS, TOTAL_FEES, attacker_best_response,
+                         break_even_pool, composite, honest_population,
+                         honest_scores, median_client_count, percentile_client_count,
+                         policy_cap, POLICIES, relative_cap, share_map, SHARE_CAP)
+
+
+class PopulationTest(unittest.TestCase):
+    def test_shape_matches_the_reference_environment(self):
+        pop = honest_population()
+        self.assertEqual(len(pop), 40)
+        self.assertEqual(sum(p["clients"] for p in pop), TOTAL_CLIENTS)
+        self.assertAlmostEqual(sum(p["fees"] for p in pop), TOTAL_FEES, places=6)
+        self.assertTrue(all(p["clients"] >= 1 for p in pop))
+        self.assertTrue(all(0 <= p["retention"] <= 1 for p in pop))
+
+    def test_long_tail(self):
+        pop = honest_population()
+        self.assertLessEqual(median_client_count(pop), 3)
+        self.assertGreater(percentile_client_count(pop, 0.9), median_client_count(pop))
+
+
+class CapTest(unittest.TestCase):
+    def test_clamped(self):
+        self.assertEqual(relative_cap(1.0, 2.0), C_FLOOR)
+        self.assertEqual(relative_cap(10_000.0, 2.0), C_MAX)
+        self.assertEqual(relative_cap(6.0, 2.0), 12)
+
+    def test_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            relative_cap(5.0, 0.0)
+        with self.assertRaises(ValueError):
+            relative_cap(5.0, 2.0, floor=10, ceiling=5)
+
+    def test_monotone_in_the_basis(self):
+        prev = 0
+        for basis in (1, 2, 3, 4, 5, 8):
+            cap = relative_cap(basis, 1.5)
+            self.assertGreaterEqual(cap, prev)
+            prev = cap
+
+    def test_policies_are_ordered(self):
+        pop = honest_population()
+        caps = {p["key"]: policy_cap(p, pop) for p in POLICIES}
+        self.assertEqual(caps["abs40"], 40)
+        self.assertLess(caps["rel2med"], caps["rel15p90"])
+        self.assertLess(caps["rel15p90"], caps["rel2p90"])
+        self.assertLess(caps["rel2p90"], caps["abs40"])
+        self.assertGreaterEqual(caps["nocap"], 10 ** 6)
+
+
+class ScoreTest(unittest.TestCase):
+    def test_cap_is_an_upper_bound(self):
+        pop = honest_population()
+        tight, loose = honest_scores(pop, 6), honest_scores(pop, 40)
+        self.assertTrue(all(t <= l + 1e-9 for t, l in zip(tight, loose)))
+        self.assertLess(sum(tight), sum(loose))
+
+    def test_retention_cannot_exceed_one(self):
+        self.assertAlmostEqual(composite(100, 10, 5.0, 40), composite(100, 10, 1.0, 40))
+
+    def test_negative_fees_are_zero_not_complex(self):
+        self.assertEqual(composite(-1.0, 10, 0.5, 40), 0.0)
+
+
+class ShareMapTest(unittest.TestCase):
+    def test_shares_sum_to_one(self):
+        pop = honest_population()
+        shares = share_map(honest_scores(pop, 12))
+        self.assertAlmostEqual(sum(shares), 1.0, places=12)
+
+    def test_share_cap_binds(self):
+        shares = share_map([1000.0, 1.0, 1.0, 1.0])
+        self.assertAlmostEqual(max(shares), SHARE_CAP, places=12)
+
+    def test_empty_and_zero(self):
+        self.assertEqual(share_map([]), [])
+        self.assertEqual(share_map([0.0, 0.0]), [0.0, 0.0])
+
+
+class AttackerTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pop = honest_population()
+
+    def test_profit_monotone_in_stream_size(self):
+        prev = -1e18
+        for pool in (1_000, 10_000, 100_000, 1_000_000):
+            profit = attacker_best_response(self.pop, 12, pool)["profit"]
+            self.assertGreaterEqual(profit, prev)
+            prev = profit
+
+    def test_splitting_is_allowed_and_used(self):
+        # A per-orchestrator share cap is not a bound on a multi-identity attacker.
+        br = attacker_best_response(self.pop, 40, 735_000)
+        self.assertGreater(br["identities"], 1)
+        self.assertGreater(br["share"], SHARE_CAP)
+
+    def test_tighter_cap_raises_the_break_even_stream(self):
+        # The one quantitative claim the report rests on.
+        be40 = break_even_pool(self.pop, 40)
+        be12 = break_even_pool(self.pop, 12)
+        be6 = break_even_pool(self.pop, 6)
+        self.assertGreater(be12, be40 * 1.2)
+        self.assertGreater(be6, be12)
+
+    def test_uncapped_is_the_cheapest_attack(self):
+        # Removing the cap can only make the attacker's client credit cheaper.
+        self.assertLess(break_even_pool(self.pop, 10 ** 6), break_even_pool(self.pop, 40))
+
+    def test_costs_are_counted(self):
+        br = attacker_best_response(self.pop, 12, 100_000)
+        expected_floor = br["identities"] * BOND * BOND_RATE_Q
+        self.assertGreaterEqual(br["spend"], expected_floor - 1e-9)
+        # and at least the fee burn is in the spend
+        self.assertGreaterEqual(br["spend"], br["identities"] * CLIENT_COST)
+
+
+if __name__ == "__main__":
+    unittest.main()
