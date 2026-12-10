@@ -247,6 +247,16 @@ def render(out: dict) -> str:
         "6-decimal USD stablecoin, and epochs are floored to days. Both are stated in",
         "`sra/sim/logdecode.py` rather than hidden in a constant.",
         "",
+        "## A cap that was exceeded by 0.7 points",
+        "",
+        "Fixing the water-fill in `Registry._apply_cap` (a share could be handed back past",
+        "its own cap when the excess was redistributed proportionally, and two capped",
+        "orchestrators could pass the surplus back and forth) changes two rows above:",
+        "h2 now reads 35.00% instead of 35.70%. The cap is what the SPEC promises, so the",
+        "earlier row was a model bug, not a looser cap; every ordering and conclusion in",
+        "this file is unchanged, and `sra/tests/test_cap.py` now reads the map before the",
+        "cap when it asks what the client cap does to one orchestrator's weight.",
+        "",
     ]
     return "\n".join(lines)
 
