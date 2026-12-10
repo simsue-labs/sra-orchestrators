@@ -36,7 +36,7 @@ no production contracts and no governance vote (out of scope per the RFP).
 * `FIP-DRAFT.md` a core contributor can adopt: registry, parameters, `SetShares`
   calls, transition plan and floor, migration guarantees.
 * A red-team pass with an explicit adversary budget per attack and the parameter
-  change that closes it.
+  change that closes it (`REDTEAM.md`: ten budgets, four honest gaps).
 * Two independent reviews with published responses.
 * A 30-minute walkthrough and a one-page decision brief for SRA Governance
   covering the bond floor and the migration plan.

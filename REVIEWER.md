@@ -28,6 +28,7 @@ Python 3.11+, standard library only, no install step.
 | the registry honours a quoted cap, not just the constant | `sra/sim/registry.py::quote_client_cap` | `unittest` | `test_large_orchestrator_loses_when_cap_is_low` |
 | the constant cap does not break at ten times the base | `results/cap_policy.md` §2 | `sra.sim.cap` | attacker 8% of $700k |
 | FIP a core contributor can adopt | `FIP-DRAFT.md` | — | parameters, calls, migration |
+| an adversary budget per attack and what is not closed | `REDTEAM.md` | `sra.sim.adaptive` + `sra.sim.cap` | the rows' numbers reproduce |
 
 ## What is finished and what is not
 

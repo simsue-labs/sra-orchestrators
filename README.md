@@ -16,6 +16,7 @@ sra/sim/       the registry and share-map model (exact fixed point)
 sra/tests/     invariant suite, randomised ops, indexer agreement, cap model (38 tests)
 sra/results/   generated tables
 REVIEWER.md    the five commands that reproduce every number
+REDTEAM.md     an adversary budget per attack, and what is not closed
 ```
 
 ## Headline numbers
