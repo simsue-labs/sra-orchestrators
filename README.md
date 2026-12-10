@@ -15,6 +15,7 @@ FIP-DRAFT.md   a FIP a core contributor can adopt: registry, metric, map, migrat
 sra/sim/       the registry and share-map model (exact fixed point)
 sra/tests/     invariant suite, randomised ops, indexer agreement, cap model (35 tests)
 sra/results/   generated tables
+REVIEWER.md    the five commands that reproduce every number
 ```
 
 ## Headline numbers

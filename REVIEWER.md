@@ -1,0 +1,49 @@
+# Reviewer's guide — five minutes, five commands
+
+This repository is a specification plus a model; nothing here needs a node, a
+wallet or a network. Every number in `SPEC.md`, `ATTACKS.md`, `README.md` and
+`results/` is produced by the commands below, so a reviewer can reproduce a
+claim instead of trusting it.
+
+```
+git clone https://github.com/simsue-labs/sra-orchestrators && cd sra-orchestrators
+python3 -m unittest discover -s sra/tests       # 35 tests, ~7 s
+python3 -m sra.sim.run                          # results/summary.md, optimal.md
+python3 -m sra.sim.adaptive                     # results/adaptive.md
+python3 -m sra.sim.cap                          # results/cap_policy.md
+```
+
+Python 3.11+, standard library only, no install step.
+
+## Where each claim lives
+
+| claim | file | command | expected |
+| --- | --- | --- | --- |
+| pair uniqueness, bond floor, share-map invariants, 20% quarterly floor | `sra/sim/registry.py`, `sra/tests/test_registry.py` | `unittest` | 18 registry tests pass |
+| a wrong map costs its proposer the bond, not the protocol | `SPEC.md` §4, `registry.py::_apply_cap` | `unittest` | `test_shares_sum_to_the_stream` |
+| wash trader falls from 54% to 5% as the metric replaces FPV | `results/summary.md` | `sra.sim.run` | same ordering over 8 quarters |
+| break-even stream per metric (FPV $30.6k, clients $237, composite $4.3k) | `results/adaptive.md` | `sra.sim.adaptive` | identical table |
+| the 35% per-orchestrator cap is not a bound on a splitting attacker | `results/cap_policy.md` §1 | `sra.sim.cap` | 8 identities, 23–52% at $70k |
+| `C_CAP = ceil(1.5 x p90)` beats the constant and the median rule | `results/cap_policy.md`, `SPEC.md` §3.2 | `sra.sim.cap` | break-even $21.2k, honest clip 8.5% |
+| the constant cap does not break at ten times the base | `results/cap_policy.md` §2 | `sra.sim.cap` | attacker 8% of $700k |
+| FIP a core contributor can adopt | `FIP-DRAFT.md` | — | parameters, calls, migration |
+
+## What is finished and what is not
+
+Finished: the specification, the registry model with exact fixed-point
+arithmetic, the invariant suite, the attacker models, the cap study, and the FIP
+draft.
+
+Not finished, and said so where it matters: the attribution indexer is a
+reference implementation, not run against Calibration settlement events yet
+(M2); the honest population in the cap study is a modelled long tail, not
+measured SRA data (M2); the migration has not been executed anywhere. `SPEC.md`
+§8 lists the limits, and `results/cap_policy.md` records where the cap model
+contradicts the draft's earlier guess rather than tuning the guess away.
+
+## Breaking it on purpose
+
+The invariant tests are meant to fail when a design rule is removed. In a fork,
+change `Registry._apply_cap` to skip the 35% cap, or let `register` accept a
+pair already owned by another orchestrator, and re-run the suite: the failing
+test names the rule. That is the acceptance check M1 asks for.

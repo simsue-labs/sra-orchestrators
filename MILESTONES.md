@@ -20,9 +20,13 @@ no production contracts and no governance vote (out of scope per the RFP).
   tagging, `ReplaceAddress` semantics.
 * A reference indexer that rebuilds the share map for a quarter from Filecoin
   Pay settlement events on Calibration, with the raw events committed.
-* An optimising attacker (chooses spend per quarter), honest demand growth and
-  churn, and sensitivity over fee rate, ticket size, client cap, bond floor,
-  EMA half-life and stream size.
+* An optimising attacker (chooses spend per quarter, including splitting across
+  identities), honest demand growth and churn, and sensitivity over fee rate,
+  ticket size, client cap, bond floor, EMA half-life and stream size.
+* A study of the client cap itself (`sra/sim/cap.py`, `results/cap_policy.md`):
+  absolute vs median-relative vs percentile-relative, with the honest
+  distortion each one causes — the SPEC's open parameter turned into a
+  decision.
 * A report with every figure reproducible from committed scripts.
 * Acceptance: the indexer's map matches the model's on the same events; the
   report states where the model is wrong.
