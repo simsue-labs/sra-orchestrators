@@ -66,7 +66,11 @@ def index(events: list[Settled], registry: Registry, fee_rate: float) -> dict[st
         f.volume += e.amount_usd
         f.fees += e.amount_usd * fee_rate
         f.clients.add(e.payer)
-        f.first_seen.setdefault(e.payer, e.epoch)
+        # min/max, not "first one seen": an indexer that backfills or replays a
+        # range after a reorg receives events out of order, and retention must
+        # not depend on arrival order (a shuffled replay used to read 0%.
+        first = f.first_seen.get(e.payer)
+        f.first_seen[e.payer] = e.epoch if first is None else min(first, e.epoch)
         f.last_seen[e.payer] = max(f.last_seen.get(e.payer, e.epoch), e.epoch)
     return flows
 

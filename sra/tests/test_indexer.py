@@ -6,6 +6,7 @@ independent ways of getting from settlement events to a share map.
 
 from __future__ import annotations
 
+import random
 import unittest
 
 from sra.sim.fixed import SCALE
@@ -77,6 +78,48 @@ class Indexer(unittest.TestCase):
         self.assertNotIn("h1", flows)
         apply(flows, self.reg)
         self.assertEqual(self.reg.shares("composite")["h1"], 0)
+
+
+class IndexerProperties(unittest.TestCase):
+    """The map must be a function of the events, not of how they arrived."""
+
+    def _reg(self):
+        reg = Registry(min_bond=1_000)
+        reg.register("h1", 1_000, [("alice", "op1"), ("bob", "op1")], 0)
+        reg.register("h2", 1_000, [("carol", "op2")], 0)
+        return reg
+
+    def test_event_order_does_not_change_the_flows(self):
+        base = index(events(), self._reg(), FEE)
+        want = {oid: (round(f.volume, 6), round(f.fees, 6), len(f.clients),
+                      round(f.retention, 6)) for oid, f in base.items()}
+        rng = random.Random(11)
+        for _ in range(100):
+            evs = events()[:]
+            rng.shuffle(evs)
+            got = index(evs, self._reg(), FEE)
+            self.assertEqual({oid: (round(f.volume, 6), round(f.fees, 6), len(f.clients),
+                                    round(f.retention, 6)) for oid, f in got.items()}, want)
+
+    def test_repeated_payer_is_one_client(self):
+        evs = [Settled("alice", "op1", 100.0, d) for d in range(0, 40, 5)]
+        flows = index(evs, self._reg(), FEE)
+        self.assertEqual(len(flows["h1"].clients), 1)
+        self.assertEqual(flows["h1"].volume, 800.0)
+
+    def test_two_identical_registries_produce_one_map(self):
+        a, b = self._reg(), self._reg()
+        for reg in (a, b):
+            apply(index(events(), reg, FEE), reg)
+        self.assertEqual(a.shares("composite"), b.shares("composite"))
+
+    def test_fee_rate_changes_the_map_not_the_clients(self):
+        low, high = self._reg(), self._reg()
+        apply(index(events(), low, 0.0025), low)
+        apply(index(events(), high, 0.01), high)
+        self.assertEqual(low.orchestrators["h1"].clients, high.orchestrators["h1"].clients)
+        self.assertAlmostEqual(high.orchestrators["h1"].fees,
+                               low.orchestrators["h1"].fees * 4, places=6)
 
 
 if __name__ == "__main__":

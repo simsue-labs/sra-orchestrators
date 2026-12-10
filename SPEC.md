@@ -169,6 +169,12 @@ event Attributed(
 * settlements on a fee-waived rail are tagged `feeUsd = 0` and do not count
   toward `F_i`;
 * `ReplaceAddress` (FIP-0118) moves the pair, not the history.
+* The aggregates are a *function of the event set*, not of arrival order: a
+  replay that backfills or repeats a range after a reorg must produce the same
+  map. The reference indexer keeps the minimum first-seen and maximum
+  last-seen epoch per payer for exactly this reason, and a shuffled replay is a
+  test (`test_event_order_does_not_change_the_flows`) — it caught a real defect
+  where retention read 0% on an out-of-order replay.
 
 ## 5. Replacing the off-chain self-dealing judgement
 

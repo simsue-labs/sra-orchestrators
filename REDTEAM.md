@@ -25,6 +25,7 @@ client upkeep and bond carry.
 | 8 | buy a pair already bound | — | `register` refuses a pair owned by another orchestrator | pair uniqueness | `test_pair_is_unique` |
 | 9 | leave to erase history | — | a participant with non-void expenses cannot leave, so paid/owed still reconcile | `MILESTONES` M1, registry exit rule | `test_exit_releases_pairs` |
 | 10 | transition gaming (hold FPV gains) | — | four quarterly steps of 25% with a 20% per-quarter floor | blend schedule | `test_blend_never_exceeds` |
+| 11 | replay events out of order (reorg, backfill) | none | retention used to read 0% when a payer's latest event arrived first, which would have lowered an honest share | min/max first- and last-seen epochs | `test_event_order_does_not_change_the_flows` |
 
 ## What is not closed, and what would close it
 
