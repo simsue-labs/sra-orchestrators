@@ -7,7 +7,7 @@ claim instead of trusting it.
 
 ```
 git clone https://github.com/simsue-labs/sra-orchestrators && cd sra-orchestrators
-python3 -m unittest discover -s sra/tests       # 42 tests, ~7 s
+python3 -m unittest discover -s sra/tests       # 45 tests, ~7 s
 python3 -m sra.sim.run                          # results/summary.md, optimal.md
 python3 -m sra.sim.adaptive                     # results/adaptive.md
 python3 -m sra.sim.cap                          # results/cap_policy.md
@@ -28,6 +28,7 @@ Python 3.11+, standard library only, no install step.
 | the registry honours a quoted cap, not just the constant | `sra/sim/registry.py::quote_client_cap` | `unittest` | `test_large_orchestrator_loses_when_cap_is_low` |
 | the map is a function of the events, not of their arrival order | `sra/sim/indexer.py` | `unittest` | shuffled replay gives the same flows (100 seeds) |
 | the constant cap does not break at ten times the base | `results/cap_policy.md` §2 | `sra.sim.cap` | attacker 8% of $700k |
+| the ceiling, not the multiplier, is what ages | `results/cap_policy.md` §3 (growth) | `sra.sim.cap` | at 8x a fixed 40 clips 22.4%, an unclamped quote 6.8% |
 | FIP a core contributor can adopt | `FIP-DRAFT.md` | — | parameters, calls, migration |
 | an adversary budget per attack and what is not closed | `REDTEAM.md` | `sra.sim.adaptive` + `sra.sim.cap` | the rows' numbers reproduce |
 

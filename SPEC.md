@@ -116,10 +116,14 @@ Three conclusions, each pinned by a test:
 1. **The cap is worth having.** Removing it drops the attack's break-even from
    $14.9k to $10.4k and doubles its take at $70k to 52%.
 2. **Quote it from the tail, not the median.** `C_CAP = ceil(1.5 x p90)` of the
-   trailing quarter's client counts, clamped to `[6, 40]`, raises the break-even
-   42% above the constant while clipping 8.5% of honest score instead of 19.7%.
-   A median basis doubles the attacker's cost but taxes legitimate scale; that
-   trade needs a governance decision, not an implicit default.
+   trailing quarter's client counts (floor 6, no permanent ceiling) raises the
+   break-even 42% above the constant while clipping 8.5% of honest score instead
+   of 19.7%. A median basis doubles the attacker's cost but taxes legitimate
+   scale; that trade needs a governance decision, not an implicit default. The
+   ceiling is the part that ages: at four times today's base the p90 quote
+   reaches 40 and a clamp makes the relative rule identical to the constant, and
+   at eight times it clips 22.4% of honest score where an unclamped quote clips
+   6.8% (`results/cap_policy.md`, growth table).
 3. **A per-orchestrator cap is not a bound on the attacker.** In every policy
    the best response splits into eight identities and holds 23-52% of the
    stream at $70k. What limits splitting is the bond and the requirement that
@@ -220,7 +224,7 @@ plan:    0% → 25% → 50% → 75% → 100%   (one step per quarter)
 | `BOND_FLOOR` | $5,000 equivalent | one quarter of a mid-sized share |
 | `κ` | 1.0 | bond ≥ one quarter of the share's payout |
 | `MIN_TICKET` | $100/month | Sybil floor per counted client |
-| `C_CAP` | `ceil(1.5 x p90)`, clamped to `[6, 40]` | Sybil ceiling; re-quoted quarterly from on-chain client counts (absolute 40 if governance prefers a constant) |
+| `C_CAP` | `max(6, ceil(1.5 x p90))` | Sybil ceiling; re-quoted quarterly from on-chain client counts, floor 6 for a young network, no permanent ceiling (absolute 40 if governance prefers a constant) |
 | retention window | 90 days | cannot be bought |
 | EMA half-life | 30 days | smoothing |
 | challenge window | 2 days | within the timelock |

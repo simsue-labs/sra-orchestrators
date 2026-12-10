@@ -74,9 +74,9 @@ score_i = sqrt(F_i) · sqrt(min(C_i, C_CAP)) · (1 + R_i)
 
 * only settlements on rails that pay the network fee count toward `F_i`;
   fee-waived settlements are tagged and excluded;
-* `MIN_TICKET = 100 USD/month`, `C_CAP = ceil(1.5 x p90)` of trailing-quarter
-  client counts, clamped to `[6, 40]` (any constant in that range if governance
-  prefers; `cap_policy.md` prices the choice);
+* `MIN_TICKET = 100 USD/month`, `C_CAP = max(6, ceil(1.5 x p90))` of
+  trailing-quarter client counts (any constant near it if governance prefers;
+  `cap_policy.md` prices the choice, including the ceiling's decay);
 * the score is computed off the value path and posted on chain with a bond
   (`PostShares`), together with the event set it was computed from.
 
@@ -134,7 +134,7 @@ map(q) = (1 - plan) · map_phase1(q) + plan · map_phase2(q)
 | `BOND_FLOOR` | 5,000 USD equivalent | SRA Governance, timelocked |
 | `κ` | 1.0 | SRA Governance, timelocked |
 | `MIN_TICKET` | 100 USD/month | SRA Governance, timelocked |
-| `C_CAP` | `ceil(1.5 x p90)` of trailing-quarter client counts, clamped to `[6, 40]` | SRA Governance, timelocked |
+| `C_CAP` | `max(6, ceil(1.5 x p90))` of trailing-quarter client counts | SRA Governance, timelocked |
 | `W` | 90 days | FIP |
 | `DUST` | 0.01% | FIP |
 | `STEP` | 20% | FIP |

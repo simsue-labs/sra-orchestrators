@@ -9,9 +9,10 @@ import unittest
 
 from sra.sim.cap import (BOND, BOND_RATE_Q, C_FLOOR, C_MAX, CLIENT_COST,
                          TOTAL_CLIENTS, TOTAL_FEES, attacker_best_response,
-                         break_even_pool, composite, honest_population,
-                         honest_scores, median_client_count, percentile_client_count,
-                         policy_cap, POLICIES, relative_cap, share_map, SHARE_CAP)
+                         break_even_pool, composite, honest_distortion,
+                         honest_population, honest_scores, median_client_count,
+                         percentile_client_count, policy_cap, POLICIES,
+                         relative_cap, share_map, SHARE_CAP)
 
 
 class PopulationTest(unittest.TestCase):
@@ -161,3 +162,27 @@ class RegistryCapTest(unittest.TestCase):
         out = self._registry(6).shares("composite")
         self.assertLessEqual(sum(out.values()), SCALE)
         self.assertGreater(sum(out.values()), 0)
+
+
+class GrowthTest(unittest.TestCase):
+    """The ceiling, not the multiplier, is what ages as the network grows."""
+
+    def test_quote_follows_the_tail_without_a_ceiling(self):
+        small = honest_population(total_clients=157, total_fees=TOTAL_FEES)
+        big = honest_population(total_clients=157 * 8, total_fees=TOTAL_FEES * 8)
+        self.assertLess(relative_cap(percentile_client_count(small, 0.9), 1.5),
+                        relative_cap(percentile_client_count(big, 0.9), 1.5, ceiling=10 ** 6))
+
+    def test_a_constant_ceiling_clips_more_as_the_base_grows(self):
+        small = honest_population(total_clients=157, total_fees=TOTAL_FEES)
+        big = honest_population(total_clients=157 * 8, total_fees=TOTAL_FEES * 8)
+        clipped_small = honest_distortion(small, 40)["score_removed_pct"]
+        clipped_big = honest_distortion(big, 40)["score_removed_pct"]
+        self.assertGreater(clipped_big, clipped_small * 4)
+
+    def test_unclamped_quote_keeps_clipping_flat(self):
+        small = honest_population(total_clients=157, total_fees=TOTAL_FEES)
+        big = honest_population(total_clients=157 * 8, total_fees=TOTAL_FEES * 8)
+        a = honest_distortion(small, relative_cap(percentile_client_count(small, 0.9), 1.5, ceiling=10 ** 6))
+        b = honest_distortion(big, relative_cap(percentile_client_count(big, 0.9), 1.5, ceiling=10 ** 6))
+        self.assertLess(abs(a["score_removed_pct"] - b["score_removed_pct"]), 3.0)

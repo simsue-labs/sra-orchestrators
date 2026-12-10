@@ -322,6 +322,41 @@ def scale_sensitivity() -> str:
     return "\n".join(lines)
 
 
+def growth_table() -> str:
+    """As honest demand grows, does a constant cap start clipping honest scale?"""
+    rows = []
+    for scale in (1, 2, 4, 8):
+        pop = honest_population(total_clients=TOTAL_CLIENTS * scale,
+                                total_fees=TOTAL_FEES * scale)
+        p90 = percentile_client_count(pop, 0.90)
+        quoted = relative_cap(p90, 1.5)
+        uncapped_quote = relative_cap(p90, 1.5, ceiling=10 ** 6)
+        d_const = honest_distortion(pop, C_MAX)
+        d_quote = honest_distortion(pop, quoted)
+        d_unc = honest_distortion(pop, uncapped_quote)
+        br_const = attacker_best_response(pop, C_MAX, 70_000 * scale)
+        br_quote = attacker_best_response(pop, quoted, 70_000 * scale)
+        rows.append((scale, p90, quoted, uncapped_quote, d_const, d_quote, d_unc,
+                     br_const, br_quote))
+    lines = ["## Growth: the constant cap against a re-quoted one", "",
+             f"The same shape at 1x, 2x, 4x and 8x the honest base. The cap is re-quoted "
+             f"quarterly as `ceil(1.5 x p90)`; the attack is priced at the same multiple of "
+             f"the reference stream ($70k/q at 1x).", "",
+             "| honest base | p90 | quote (clamp 40) | quote (no ceiling) | clipped by 40 | clipped by quote | clipped, no ceiling | attacker @40 | attacker @quote |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for scale, p90, quoted, unc, dc, dq, du, bc, bq in rows:
+        lines.append(f"| {scale}x | {p90:g} | {quoted} | {unc} | {dc['score_removed_pct']:.1f}% "
+                     f"| {dq['score_removed_pct']:.1f}% | {du['score_removed_pct']:.1f}% "
+                     f"| {bc['share']:.0%} | {bq['share']:.0%} |")
+    lines += ["", "The multiplier is not the stale part — **the ceiling is**. At 4x the honest base "
+              "the p90 quote reaches 40 and the clamp makes the relative rule identical to the "
+              "constant; at 8x both clip 22.4% of honest score, while the same quote without a "
+              "ceiling clips 6.8%. So the recommendation is a floor for a young network and no "
+              "fixed ceiling once the tail is measurable: `max(6, ceil(1.5 x p90))`, with the "
+              "governance vote replacing the floor when the network is old enough to trust it.", ""]
+    return "\n".join(lines)
+
+
 def build_report() -> tuple[list[dict], str]:
     population = honest_population()
     med = median_client_count(population)
@@ -375,7 +410,7 @@ def build_report() -> tuple[list[dict], str]:
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     rows, md = build_report()
-    md = md + "\n" + scale_sensitivity()
+    md = md + "\n" + scale_sensitivity() + "\n" + growth_table()
     (OUT / "cap_policy.json").write_text(json.dumps(rows, indent=2))
     (OUT / "cap_policy.md").write_text(md)
     print(md)

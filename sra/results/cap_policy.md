@@ -30,3 +30,16 @@ Same long tail scaled tenfold: 400 orchestrators, 1,570 paying clients, $301,500
 | 1.5x p90 (proposed) | 14 | $196,354 | $12,363 (3%, 8x) |
 
 The absolute cap keeps working at ten times the base: the attacker's client credit is still bounded per identity, and the honest side is not clipped because the tail did not get wider. A relative cap keeps its advantage but needs the percentile basis, not the median, to avoid clipping honest scale.
+
+## Growth: the constant cap against a re-quoted one
+
+The same shape at 1x, 2x, 4x and 8x the honest base. The cap is re-quoted quarterly as `ceil(1.5 x p90)`; the attack is priced at the same multiple of the reference stream ($70k/q at 1x).
+
+| honest base | p90 | quote (clamp 40) | quote (no ceiling) | clipped by 40 | clipped by quote | clipped, no ceiling | attacker @40 | attacker @quote |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1x | 8 | 12 | 12 | 0.0% | 8.5% | 8.5% | 33% | 23% |
+| 2x | 17 | 26 | 26 | 3.0% | 7.4% | 7.4% | 19% | 17% |
+| 4x | 34 | 40 | 51 | 10.3% | 10.3% | 7.0% | 17% | 17% |
+| 8x | 68 | 40 | 102 | 22.4% | 22.4% | 6.8% | 10% | 10% |
+
+The multiplier is not the stale part — **the ceiling is**. At 4x the honest base the p90 quote reaches 40 and the clamp makes the relative rule identical to the constant; at 8x both clip 22.4% of honest score, while the same quote without a ceiling clips 6.8%. So the recommendation is a floor for a young network and no fixed ceiling once the tail is measurable: `max(6, ceil(1.5 x p90))`, with the governance vote replacing the floor when the network is old enough to trust it.
