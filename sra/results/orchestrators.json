@@ -12,14 +12,14 @@
       "sum_check": 0.999
     },
     {
-      "break_even_pool_per_quarter": 70814.6,
+      "break_even_pool_per_quarter": 110000.0,
       "metric": "fpv",
       "attack": "wash",
-      "attacker_share": 0.5437,
-      "honest_share": 0.4553,
-      "attacker_revenue_usd": 32620.4,
+      "attacker_share": 0.35,
+      "honest_share": 0.649,
+      "attacker_revenue_usd": 21000.0,
       "attacker_cost_usd": 231000.0,
-      "attacker_profit_usd": -198379.6,
+      "attacker_profit_usd": -210000.0,
       "sum_check": 0.999
     },
     {
@@ -56,14 +56,14 @@
       "sum_check": 0.999
     },
     {
-      "break_even_pool_per_quarter": 70814.6,
+      "break_even_pool_per_quarter": 110000.0,
       "metric": "fees",
       "attack": "wash",
-      "attacker_share": 0.5437,
-      "honest_share": 0.4553,
-      "attacker_revenue_usd": 32620.4,
+      "attacker_share": 0.35,
+      "honest_share": 0.649,
+      "attacker_revenue_usd": 21000.0,
       "attacker_cost_usd": 231000.0,
-      "attacker_profit_usd": -198379.6,
+      "attacker_profit_usd": -210000.0,
       "sum_check": 0.999
     },
     {
@@ -180,26 +180,26 @@
   "transition": [
     {
       "plan_bps": 0,
-      "attacker": 0.5437,
-      "h1": 0.1631,
+      "attacker": 0.35,
+      "h1": 0.2325,
       "sum": 0.999
     },
     {
       "plan_bps": 2500,
-      "attacker": 0.4209,
-      "h1": 0.204,
+      "attacker": 0.2756,
+      "h1": 0.256,
       "sum": 0.999
     },
     {
       "plan_bps": 5000,
-      "attacker": 0.298,
-      "h1": 0.2449,
+      "attacker": 0.2012,
+      "h1": 0.2796,
       "sum": 0.999
     },
     {
       "plan_bps": 7500,
-      "attacker": 0.1752,
-      "h1": 0.2858,
+      "attacker": 0.1268,
+      "h1": 0.3032,
       "sum": 0.999
     },
     {

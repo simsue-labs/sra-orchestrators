@@ -22,12 +22,18 @@ sra/results/   generated tables
 Eight quarters, five honest orchestrators, one attacker, 50 bps fee rate.
 Break-even pool = the service-stream size at which the attack starts to pay.
 
-| metric | attacker share (wash) | break-even pool (wash) |
+With a profit-maximising attacker and the 35% per-orchestrator cap
+(`results/adaptive.md`):
+
+| metric | break-even stream/quarter | max attacker share |
 | --- | --- | --- |
-| FPV (today) | 54% | $71k/quarter |
-| fee burn | 54% | $71k/quarter |
-| client count | 0.6% | $6.1M/quarter (but 20% vs Sybil) |
-| **composite** | **5.2%** | **$735k/quarter** |
+| FPV / fee burn | $30.6k | 50% (before the cap binds) |
+| client count | $237 | 20% |
+| composite | $4.3k | 35% |
+
+The cap, not the metric, bounds the share; the metric sets the price. The
+composite's client cap is a constant 40 and therefore too cheap when the honest
+base has 157 clients — flagged as an open parameter, not hidden.
 
 And the honest side: migrating from FPV to the composite moves the largest
 honest orchestrator from 16% to 33% of the stream while the wash trader falls

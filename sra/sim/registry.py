@@ -64,9 +64,14 @@ class Orchestrator:
 
 
 class Registry:
-    def __init__(self, min_bond: int, burn_share: int = SCALE // 1000) -> None:
+    def __init__(self, min_bond: int, burn_share: int = SCALE // 1000,
+                 share_cap: int = SCALE * 35 // 100) -> None:
         self.min_bond = min_bond
         self.burn_share = burn_share      # never distributed, always burned
+        # No single orchestrator may hold more than this share of the stream.
+        # The best-response analysis (sra/sim/adaptive.py) shows why: without a
+        # cap, an attacker with a budget buys most of the stream on any metric.
+        self.share_cap = share_cap
         self.orchestrators: dict[str, Orchestrator] = {}
         self.owner_of_pair: dict[tuple[str, str], str] = {}
         self.burned = 0
@@ -124,11 +129,33 @@ class Registry:
             return out
         for oid, s in live.items():
             out[oid] = int(pool * s / total)
+        out = self._apply_dust(out)
+        out = self._apply_cap(out)
 
         if prev:
             out = self._apply_floor(out, prev)
         out = self._apply_dust(out)
         self.assert_invariants(out)
+        return out
+
+    def _apply_cap(self, out: dict[str, int]) -> dict[str, int]:
+        """Water-fill: cap any share above `share_cap` and hand the excess to the
+        uncapped orchestrators in proportion to their share, so the map keeps
+        summing to at most the pool."""
+        for _ in range(4):
+            over = [o for o, v in out.items() if v > self.share_cap]
+            if not over:
+                break
+            excess = 0
+            for o in over:
+                excess += out[o] - self.share_cap
+                out[o] = self.share_cap
+            rest = [o for o in out if o not in over and out[o] > 0]
+            room = sum(out[o] for o in rest)
+            if not rest or room == 0:
+                break
+            for o in rest:
+                out[o] += (out[o] * excess) // room
         return out
 
     def _apply_floor(self, new: dict[str, int], prev: dict[str, int]) -> dict[str, int]:
@@ -161,9 +188,18 @@ class Registry:
         return out
 
     def _apply_dust(self, out: dict[str, int]) -> dict[str, int]:
+        """Zero dust and hand its share to the live orchestrators in proportion,
+        so a dust row does not silently reduce the distributed total."""
+        dust = 0
         for oid, s in list(out.items()):
             if 0 < s < MIN_SHARE:
+                dust += s
                 out[oid] = 0
+        rest = [o for o, v in out.items() if v > 0]
+        room = sum(out[o] for o in rest)
+        if dust and room:
+            for o in rest:
+                out[o] += (out[o] * dust) // room
         return out
 
     # --------------------------------------------------------------- checks

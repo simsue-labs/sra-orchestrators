@@ -78,20 +78,24 @@ difference appears where a rail pays no fee. The metric's real work is done by
 
 ### 3.1 What the simulation says
 
-`results/summary.md`, eight quarters, five honest orchestrators, one attacker:
+With the per-orchestrator cap at 35% and a profit-maximising attacker, the cap
+bounds the share an attacker can hold and the metric sets the price per unit of
+share. Break-even stream size per quarter, against an honest base of $335/day
+of fees and 157 clients (`results/adaptive.md`):
 
-| metric | attacker share (wash) | break-even pool per quarter |
+| metric | break-even stream | note |
 | --- | --- | --- |
-| FPV (today) | **54%** | $70.8k |
-| fees | 54% | $70.8k |
-| clients | 0.6% | $6.1M |
-| composite | **5.2%** | **$735k** |
+| FPV / fee burn | $30.6k | identical under a uniform fee rate |
+| client count | $237 | forty keys cost $60/quarter |
+| composite | $4.3k | **worse than fees here**: with 157 honest clients, `C_CAP = 40` is cheap to fill |
 
-A wash trader that spends $400/day reaches 54% of the service stream under FPV;
-under the composite it reaches 5% and needs a stream worth $735k/quarter before
-the attack breaks even. A client-count-only metric looks even stronger against
-wash but collapses against a Sybil set (20% share), which is why the composite
-keeps both terms.
+That last row is why `C_CAP` is listed as an open parameter: a constant cap is
+too generous when the honest client base is large. A relative cap (twice the
+median honest client count, re-quoted quarterly) is the recommended direction
+and is deliberately not modelled yet.
+
+The uncapped comparison — where a metric's score is proportional to its share —
+is in `results/optimal.md` and shows the same ordering over a wider range.
 
 ## 4. Scoring: who computes, who is kept honest
 

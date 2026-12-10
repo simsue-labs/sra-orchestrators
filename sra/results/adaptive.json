@@ -1,0 +1,102 @@
+[
+  {
+    "metric": "fpv",
+    "honest_score": 6030000.0,
+    "break_even_pool_per_quarter": 30602.0,
+    "pool_10000": {
+      "share": 0.0,
+      "spend": 1.5,
+      "profit": -1.5
+    },
+    "pool_70000": {
+      "share": 0.249,
+      "spend": 10001.5,
+      "profit": 7433.1
+    },
+    "pool_100000": {
+      "share": 0.249,
+      "spend": 10001.5,
+      "profit": 14905.1
+    },
+    "pool_735000": {
+      "share": 0.499,
+      "spend": 30001.5,
+      "profit": 227248.5
+    }
+  },
+  {
+    "metric": "fees",
+    "honest_score": 30150.0,
+    "break_even_pool_per_quarter": 30602.0,
+    "pool_10000": {
+      "share": 0.0,
+      "spend": 1.5,
+      "profit": -1.5
+    },
+    "pool_70000": {
+      "share": 0.249,
+      "spend": 10001.5,
+      "profit": 7433.1
+    },
+    "pool_100000": {
+      "share": 0.249,
+      "spend": 10001.5,
+      "profit": 14905.1
+    },
+    "pool_735000": {
+      "share": 0.499,
+      "spend": 30001.5,
+      "profit": 227248.5
+    }
+  },
+  {
+    "metric": "clients",
+    "honest_score": 157.0,
+    "break_even_pool_per_quarter": 237.0,
+    "pool_10000": {
+      "share": 0.203,
+      "spend": 60.0,
+      "profit": 1970.5
+    },
+    "pool_70000": {
+      "share": 0.203,
+      "spend": 60.0,
+      "profit": 14153.2
+    },
+    "pool_100000": {
+      "share": 0.203,
+      "spend": 60.0,
+      "profit": 20244.6
+    },
+    "pool_735000": {
+      "share": 0.203,
+      "spend": 60.0,
+      "profit": 149178.6
+    }
+  },
+  {
+    "metric": "composite",
+    "honest_score": 1757.1,
+    "break_even_pool_per_quarter": 4326.0,
+    "pool_10000": {
+      "share": 0.059,
+      "spend": 360.0,
+      "profit": 226.9
+    },
+    "pool_70000": {
+      "share": 0.165,
+      "spend": 3060.0,
+      "profit": 8467.8
+    },
+    "pool_100000": {
+      "share": 0.265,
+      "spend": 10060.0,
+      "profit": 16407.6
+    },
+    "pool_735000": {
+      "share": 0.351,
+      "spend": 30045.0,
+      "profit": 227205.0
+    }
+  }
+]

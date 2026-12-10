@@ -7,25 +7,32 @@ column is **break-even pool** — the stream size at which the attack starts to
 pay. That is the number governance should compare against the stream the
 network actually runs.
 
-| attack | share under FPV | share under composite | break-even pool (FPV) | break-even pool (composite) |
-| --- | --- | --- | --- | --- |
-| wash trading | **54%** | **5%** | $71k/quarter | $735k/quarter |
-| Sybil clients | 11% | 10% | $57k | $60k |
-| cartel ring | 31% | 9% | $52k | $91k |
-| client-count-only metric | 0.6% (wash) / **20% (Sybil)** | — | $6.1M / $30k | — |
+With the per-orchestrator cap (35%) in place and a profit-maximising attacker
+(`sra/sim/adaptive.py`), the question changes: the cap bounds what an attacker
+can *hold*, so the metric only changes what a unit of share *costs*. Measured
+against an honest base of $335/day of fees and 157 paying clients:
 
-Three readings.
+| metric | break-even stream (per quarter) | profit at $70k | profit at $735k |
+| --- | --- | --- | --- |
+| FPV (today) | **$30,602** | +$7,433 (25% share) | +$227,248 (50%) |
+| fee burn | $30,602 (same as FPV) | +$7,433 | +$227,248 |
+| client count | **$237** | +$14,153 (20%) | +$149,179 (20%) |
+| composite | **$4,326** | +$8,468 (16%) | +$227,205 (35%) |
 
-1. **FPV is the weakest metric.** A wash trader spending $400/day takes 54% of
-   the stream, and the attack breaks even on a $71k/quarter stream — plausible
-   for a service stream that is meant to fund real demand. A fee-based metric is
-   identical here, because every flow pays the same rate; it only helps if free
-   rails exist.
-2. **Client count alone is a trap.** It looks excellent against wash (0.6%) and
-   collapses against a Sybil set (20%): forty minimum-ticket clients are cheap.
-   The client term must be capped and multiplied by a fee term.
-3. **The composite raises the bar tenfold** ($735k/quarter) while keeping an
-   honest orchestrator's share within a few points of its true demand.
+Three readings, and one of them argues against the design.
+
+1. **The cap is the dominant defence.** It bounds an attacker at 35% no matter
+   which metric is used; without it the best response bought 95% of the stream.
+2. **Client count alone is the weakest metric** — break-even at $237 per quarter,
+   because forty minimum-ticket keys cost $60 a quarter in fees. It is not a
+   candidate by itself.
+3. **The composite's client term is too cheap when the honest base is large.**
+   Against 157 honest clients, forty keys take 20% of the client term for very
+   little money, so the composite's break-even ($4.3k) is *better for the
+   attacker* than the fee metric's ($30.6k). That is a defect in a constant
+   `C_CAP`; the fix is to make the client cap relative (e.g. twice the median
+   honest client count, re-quoted quarterly), which is listed as an open
+   parameter in SPEC.md §8. The finding is reported rather than tuned away.
 
 ## 1. Wash trading
 
