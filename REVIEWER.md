@@ -7,7 +7,7 @@ claim instead of trusting it.
 
 ```
 git clone https://github.com/simsue-labs/sra-orchestrators && cd sra-orchestrators
-python3 -m unittest discover -s sra/tests       # 98 tests, ~55 s
+python3 -m unittest discover -s sra/tests       # 102 tests, ~55 s
 python3 -m sra.sim.run                          # results/summary.md, optimal.md
 python3 -m sra.sim.adaptive                     # results/adaptive.md
 python3 -m sra.sim.cap                          # results/cap_policy.md
@@ -34,6 +34,7 @@ Python 3.11+, standard library only, no install step.
 | the registry honours a quoted cap, not just the constant | `sra/sim/registry.py::quote_client_cap` | `unittest` | `test_large_orchestrator_loses_when_cap_is_low` |
 | the map is a function of the events, not of their arrival order | `sra/sim/indexer.py` | `unittest` | shuffled replay gives the same flows (100 seeds) |
 | the map is rebuilt from **raw logs**, not modelled events | `sra/sim/logdecode.py`, `results/calibration.md` | `scripts/calibration_run.py` | 1,376 logs -> 1,308 settlements, 1 refused by name, same map under all four metrics as the modelled path |
+| the decoder reads a log the contract itself emitted | `sra/tests/data/real_logs_sample.jsonl`, `test_logdecode_real.py` | `unittest` | 5 real logs (2 creations, 3 settlements) decode; the split holds on the contract's own numbers |
 | a share's price, in the run's own numbers | `results/calibration.md` | `scripts/calibration_run.py` | 40 minimum-ticket keys out-earn 25 honest clients for $360 a quarter |
 | the constant cap does not break at ten times the base | `results/cap_policy.md` §2 | `sra.sim.cap` | attacker 8% of $700k |
 | the ceiling, not the multiplier, is what ages | `results/cap_policy.md` §3 (growth) | `sra.sim.cap` | at 8x a fixed 40 clips 22.4%, an unclamped quote 6.8% |
