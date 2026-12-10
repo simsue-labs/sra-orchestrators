@@ -119,5 +119,41 @@ class Transition(unittest.TestCase):
             blend({"a": 1}, {"a": 1}, 10_001)
 
 
+class RandomisedInvariants(unittest.TestCase):
+    """Random operation order: every reachable state must keep the map honest."""
+
+    def test_random_sequences(self):
+        import random
+        from sra.sim.fixed import InvariantError
+        for seed in range(100):
+            rng = random.Random(seed)
+            r = Registry(min_bond=100)
+            for _ in range(80):
+                op = rng.randrange(5)
+                oid = f"o{rng.randrange(6)}"
+                try:
+                    if op == 0:
+                        pair = (f"p{rng.randrange(4)}", f"op{rng.randrange(2)}")
+                        r.register(oid, 100, [pair], 0)
+                    elif op == 1 and oid in r.orchestrators:
+                        r.exit(oid, 1)
+                    elif op == 2 and oid in r.orchestrators:
+                        r.slash(oid)
+                    elif op == 3 and oid in r.orchestrators:
+                        o = r.orchestrators[oid]
+                        o.volume = rng.random() * 1e5
+                        o.fees = rng.random() * 1e3
+                        o.clients = rng.randrange(0, 60)
+                        o.retention = rng.random()
+                except (PermissionError, InvariantError, KeyError):
+                    pass
+                shares = r.shares(rng.choice(("fpv", "fees", "clients", "composite")))
+                r.assert_invariants(shares)
+                self.assertLessEqual(sum(shares.values()), SCALE)
+                for o, sh in shares.items():
+                    if sh > 0:
+                        self.assertFalse(r.orchestrators[o].slashed)
+
+
 if __name__ == "__main__":
     unittest.main()

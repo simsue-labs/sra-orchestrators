@@ -12,7 +12,7 @@ deterministic attribution interface — and simulates the attack economics.
 SPEC.md        registry, bond, metric, scoring, transition, FIP contents
 ATTACKS.md     wash, Sybil, cartel, slashing and transition gaming, with numbers
 sra/sim/       the registry and share-map model (exact fixed point)
-sra/tests/     invariant suite and indexer agreement (17 tests)
+sra/tests/     invariant suite, randomised ops, indexer agreement (18 tests)
 sra/results/   generated tables
 ```
 
@@ -37,7 +37,7 @@ from 54% to 5%, in four steps of 25% with a 20% per-quarter floor.
 No dependencies, Python 3.10+.
 
 ```bash
-python3 -m unittest discover -s sra/tests -t .   # 17 tests
+python3 -m unittest discover -s sra/tests -t .   # 18 tests
 python3 -m sra.sim.run                           # writes sra/results/
 ```
 
