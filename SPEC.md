@@ -223,7 +223,8 @@ plan:    0% → 25% → 50% → 75% → 100%   (one step per quarter)
 | --- | --- | --- |
 | `BOND_FLOOR` | $5,000 equivalent | one quarter of a mid-sized share |
 | `κ` | `L95 / p_capture` (6 until measured) | bond ≥ the months a Sybil runs before a proven challenge; see §7.2 — a flat 3 months is inert |
-| `MIN_TICKET` | $100/month | Sybil floor per counted client |
+| `MIN_TICKET` | $100/month | Sybil floor per counted client; prices breadth, not the Sybil defence (§7.3) |
+| `GATE_K` | `0.45` at a 40% cap (ceiling 0.9, step 0.05) | `P_open <= GATE_K x F_honest`; re-quoted every quarter from the attribution, floored so it never pays the attack, expiring after 90 days (§7.4, `results/gate_policy.md`) |
 | `C_CAP` | `max(6, ceil(1.5 x p90))` | Sybil ceiling; re-quoted quarterly from on-chain client counts, floor 6 for a young network, no permanent ceiling (absolute 40 if governance prefers a constant) |
 | retention window | 90 days | cannot be bought |
 | EMA half-life | 30 days | smoothing |
@@ -307,6 +308,38 @@ re-quoted quarterly from the attribution (0.5 at a 40% cap, ceiling 0.9 until a
 measured population says otherwise). Everything else in this specification — the
 bond, the cap, the composite — decides *who* shares the pool; the gate decides
 whether there is a pool worth attacking.
+
+## 7.4 The gate's quarter
+
+`GATE_K` is the only parameter here whose correct value depends on the attacker's
+*measured* behaviour, and the attacker re-optimises every round (`results/adaptive.md`).
+So it is a quote with a date, not a constant: `sra/sim/gatepolicy.py` and
+`results/gate_policy.md` fix the rule, and the rule is three decisions.
+
+**It floors, never rounds.** `k` above the break-even ratio is a design that pays the
+attack, so the quote floors to a 0.05 step (0.49 → 0.45). Flooring costs honest payout,
+which is why the quote is the *widest* gate that keeps the attack non-positive.
+**It has a ceiling, not a floor.** Above 0.9 the measurement stops being a gate; the
+quote caps there, reports `ceiling_applied`, and the draft must name the attack it
+accepted. **It expires.** `QUOTE_PERIOD_DAYS = 90`, the quarter the share map settles in,
+so `due` is true and the quote may not be cited in a support letter past it.
+
+The procedure, each scoring round:
+
+1. re-run the attribution the map is scored from (`sra/sim/logdecode.py` on the quarter's
+   logs; `cap.py`'s population when the quarter has no measured flow);
+2. compute `gate_ratio` for the cap in force and quote `k` with
+   `gatepolicy.recommended_k`;
+3. compare with the previous quarter (`compare_quotes`) and publish the direction:
+   a rising ratio tightens the gate, a falling one lets it relax honestly;
+4. publish `k`, the gate in dollars, the measured date and `days_remaining` with the round.
+
+What the quote cannot fix, stated so a reviewer does not have to find it: it is a
+pool-level gate and says nothing about *who* shares the pool (the cap and bond do, with
+their own failure modes in `results/cap_policy.md` and `results/bond_cap.md`); it is only
+as honest as `F_honest` is verified, which is the fee-attribution problem RFP 5's indexer
+answers; and it assumes the model's attacker, which is stronger than a real one, so the
+quote errs toward not under-gating a real attack.
 
 ## 8. Limits
 

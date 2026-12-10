@@ -1,4 +1,4 @@
-# Reviewer's guide — five minutes, ten commands
+# Reviewer's guide — five minutes, eleven commands
 
 This repository is a specification plus a model; nothing here needs a node, a
 wallet or a network. Every number in `SPEC.md`, `ATTACKS.md`, `README.md` and
@@ -7,7 +7,7 @@ claim instead of trusting it.
 
 ```
 git clone https://github.com/simsue-labs/sra-orchestrators && cd sra-orchestrators
-python3 -m unittest discover -s sra/tests       # 85 tests, ~22 s
+python3 -m unittest discover -s sra/tests       # 98 tests, ~55 s
 python3 -m sra.sim.run                          # results/summary.md, optimal.md
 python3 -m sra.sim.adaptive                     # results/adaptive.md
 python3 -m sra.sim.cap                          # results/cap_policy.md
@@ -15,6 +15,7 @@ python3 scripts/calibration_run.py               # results/calibration.md + raw 
 python3 scripts/bond_run.py                      # results/bond.md (the bond as a deterrent)
 python3 scripts/bond_cap_run.py                   # results/bond_cap.md (bond vs the attacker grid)
 python3 scripts/gate4_run.py                      # results/gate.md (the gate RFP 4 is missing)
+python3 scripts/gate_review.py                    # results/gate_policy.md (the gate's quarterly re-quote)
 python3 scripts/mutation_check.py               # 3/3 guardrail mutants caught
 ```
 
@@ -38,6 +39,7 @@ Python 3.11+, standard library only, no install step.
 | the ceiling, not the multiplier, is what ages | `results/cap_policy.md` §3 (growth) | `sra.sim.cap` | at 8x a fixed 40 clips 22.4%, an unclamped quote 6.8% |
 | the §2 bond's strength is its length, not its size; a flat $1,000 deters nothing | `results/bond.md`, `sra/sim/bond.py` | `scripts/bond_run.py` | break-even latency 3.00 / 6.00 months for 3-month bond / 6-month reserve, at every stream size |
 | RFP 4 pays an attacker even when the pool is half the honest fee base | `results/gate.md`, `sra/sim/gate4.py` | `scripts/gate4_run.py` | 0.49x at 40%, 0.70x at 12%, 0.84x at 6% |
+| the gate is a quote with an expiry, not a constant | `results/gate_policy.md`, `sra/sim/gatepolicy.py` | `scripts/gate_review.py` | k = 0.45/0.70/0.80 at 40/12/6%, floored to 0.05, ceiling 0.9, `due` after 90 days |
 | a proportional bond moves the capital, not the profitability | `results/bond_cap.md`, `sra/sim/bond_cap.py` | `scripts/bond_cap_run.py` | break-even pool $14,911 for 3/6/12-month bonds alike; $391,821 vs $1,567,282 locked at a $4.3M pool |
 | a bond buys at most its share, and the map still stays inside the pool | `sra/sim/registry.py::ShareBond`, `sra/tests/test_bond.py` | `unittest` | 15 bond tests pass |
 | FIP a core contributor can adopt | `FIP-DRAFT.md` | — | parameters, calls, migration |

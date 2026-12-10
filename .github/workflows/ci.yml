@@ -19,6 +19,7 @@ jobs:
       - run: python3 scripts/bond_run.py
       - run: python3 scripts/bond_cap_run.py
       - run: python3 scripts/gate4_run.py
+      - run: python3 scripts/gate_review.py
       - run: git diff --exit-code sra/results results
       - run: python3 scripts/mutation_check.py
 
