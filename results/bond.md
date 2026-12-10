@@ -95,6 +95,39 @@ posted bond. Both carry the honest burden below:
 | 100,000 | 10% | $900,000 | $1,800,000 | $15,000/mo (5.0% of revenue) |
 | 100,000 | 35% | $3,150,000 | $6,300,000 | $52,500/mo (5.0% of revenue) |
 
+## What a balance sheet can buy
+
+The bond is refundable, so it is not a cost — but it is a *ceiling*. Under
+`bond = 3 months of the share's payout`, capital `K` holds at most
+`K / (3 x 30 x stream)`, so the 35% per-stream cap is no longer the binding limit
+for anyone without a large balance sheet:
+
+
+| capital | stream $/day | max share | bond posted | net $/month | capped by the 35% rule |
+| --- | --- | --- | --- | --- | --- |
+| $10,000 | 1,000 | 11.11% | $10,000 | $3,273 | no |
+| $10,000 | 10,000 | 1.11% | $10,000 | $3,273 | no |
+| $10,000 | 100,000 | 0.11% | $10,000 | $3,273 | no |
+| $50,000 | 1,000 | 35.00% | $31,500 | $10,440 | yes |
+| $50,000 | 10,000 | 5.56% | $50,000 | $16,607 | no |
+| $50,000 | 100,000 | 0.56% | $50,000 | $16,607 | no |
+| $250,000 | 1,000 | 35.00% | $31,500 | $10,440 | yes |
+| $250,000 | 10,000 | 27.78% | $250,000 | $83,273 | no |
+| $250,000 | 100,000 | 2.78% | $250,000 | $83,273 | no |
+| $1,000,000 | 1,000 | 35.00% | $31,500 | $10,440 | yes |
+| $1,000,000 | 10,000 | 35.00% | $315,000 | $104,940 | yes |
+| $1,000,000 | 100,000 | 11.11% | $1,000,000 | $333,273 | no |
+
+Two things follow. First, the bond *does* do work as a ceiling: a $10,000 balance
+sheet holds 11% of a $1k/day stream and only 0.11% of a $100k/day one, so a single
+actor cannot buy a big stream without capital proportional to it. Second, it does
+**not** work as a deterrent, because the return on that capital is large and the
+capital comes back: 11% of a $1k/day stream nets $3,273 a month on $10,000 posted
+-- about 33% a month, or 4x a year -- and the same ratio holds at every size. A
+refundable bond with a 400%/year return is a business, not a barrier; what an
+attacker cannot do is grow the *pool*, and that is the gate's job (SPEC 7.2).
+
+
 The 6-month reserve costs an honest orchestrator 6 months of receivables whether
 it serves 2% of the stream or 35% — the burden is proportional, so it does not
 exclude the small operator the RFP is meant to admit, but it is real working
@@ -105,5 +138,5 @@ operator who joins.
 
 ```
 python3 scripts/bond_run.py       # rewrites this file
-python3 -m unittest sra.tests.test_bond   # 15 tests on the model
+python3 -m unittest sra.tests.test_bond   # 19 tests on the model
 ```

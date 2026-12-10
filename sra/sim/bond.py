@@ -219,6 +219,33 @@ def honest_burden(policy: BondPolicy, stream_usd_per_day: float, share: float,
     }
 
 
+def capital_buys(policy: BondPolicy, stream_usd_per_day: float, capital: float,
+                 cap: float = SHARE_CAP, **kw) -> dict:
+    """What an attacker with `capital` can hold under a bond-backed share.
+
+    The bond is refundable, so capital is not spent; what it buys is *weight*.
+    Under `bond = months x monthly income` a capital `K` holds at most
+    `K / (months x 30 x stream)` of the stream, so the ceiling the 35% cap
+    provides becomes a ceiling the attacker's balance sheet provides. This is the
+    one place a bond does real work even when it is never slashed: it makes a
+    large weight cost capital proportional to the stream it is worth.
+    """
+    if capital < 0:
+        raise ValueError("capital cannot be negative")
+    share = max_share_for_capital(policy, stream_usd_per_day, capital, cap)
+    income = monthly_income(stream_usd_per_day, share)
+    net = income - upkeep_per_month(**kw)
+    bond = policy.bond_usd(stream_usd_per_day, share) if share else 0.0
+    return {
+        "capital_usd": capital,
+        "max_share": round(share, 4),
+        "bond_posted_usd": round(bond, 2),
+        "net_usd_per_month": round(net, 2),
+        "return_on_capital_per_month": round(net / capital, 4) if capital else None,
+        "capped_by_stream": share >= cap - 1e-12,
+    }
+
+
 # ------------------------------------------------- the bond that buys a share
 @dataclass(frozen=True)
 class ShareBond:

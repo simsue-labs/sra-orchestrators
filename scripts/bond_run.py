@@ -114,6 +114,26 @@ def burden_table() -> str:
     return "\n".join(out)
 
 
+CAPITAL = """
+## What a balance sheet can buy
+
+The bond is refundable, so it is not a cost — but it is a *ceiling*. Under
+`bond = 3 months of the share's payout`, capital `K` holds at most
+`K / (3 x 30 x stream)`, so the 35% per-stream cap is no longer the binding limit
+for anyone without a large balance sheet:
+
+"""
+CAPITAL_TAIL = """
+Two things follow. First, the bond *does* do work as a ceiling: a $10,000 balance
+sheet holds 11% of a $1k/day stream and only 0.11% of a $100k/day one, so a single
+actor cannot buy a big stream without capital proportional to it. Second, it does
+**not** work as a deterrent, because the return on that capital is large and the
+capital comes back: 11% of a $1k/day stream nets $3,273 a month on $10,000 posted
+-- about 33% a month, or 4x a year -- and the same ratio holds at every size. A
+refundable bond with a 400%/year return is a business, not a barrier; what an
+attacker cannot do is grow the *pool*, and that is the gate's job (SPEC 7.2).
+"""
+
 TAIL = """
 The 6-month reserve costs an honest orchestrator 6 months of receivables whether
 it serves 2% of the stream or 35% — the burden is proportional, so it does not
@@ -125,15 +145,28 @@ operator who joins.
 
 ```
 python3 scripts/bond_run.py       # rewrites this file
-python3 -m unittest sra.tests.test_bond   # 15 tests on the model
+python3 -m unittest sra.tests.test_bond   # 19 tests on the model
 ```
 """
+
+
+def capital_table() -> str:
+    """What a given balance sheet can buy, under the SPEC bond."""
+    out = ["| capital | stream $/day | max share | bond posted | net $/month | capped by the 35% rule |",
+           "| --- | --- | --- | --- | --- | --- |"]
+    for capital in (10_000, 50_000, 250_000, 1_000_000):
+        for stream in (1_000, 10_000, 100_000):
+            c = bond.capital_buys(bond.SpecBond(3, 5_000), stream, capital)
+            out.append(f"| ${capital:,} | {stream:,} | {c['max_share']:.2%} "
+                       f"| ${c['bond_posted_usd']:,.0f} | ${c['net_usd_per_month']:,.0f} "
+                       f"| {'yes' if c['capped_by_stream'] else 'no'} |")
+    return "\n".join(out)
 
 
 def main() -> None:
     path = pathlib.Path(__file__).resolve().parent.parent / "results" / "bond.md"
     text = (HEADER + table(1.0) + "\n\n" + table(0.5) + "\n" + BODY
-            + burden_table() + "\n" + TAIL)
+            + burden_table() + "\n" + CAPITAL + "\n" + capital_table() + "\n" + CAPITAL_TAIL + "\n" + TAIL)
     path.write_text(text)
     print("wrote", path, len(text), "chars")
 

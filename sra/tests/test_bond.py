@@ -89,6 +89,33 @@ class Capital(unittest.TestCase):
         self.assertGreater(b["carry_cost_usd_per_month"], 0)
 
 
+class CapitalBuys(unittest.TestCase):
+    def test_capital_sets_the_weight_and_the_cap_still_binds(self):
+        p = bond.SpecBond(months=3, floor=5_000)
+        small = bond.capital_buys(p, 10_000, 50_000)
+        self.assertAlmostEqual(small["max_share"], 0.0556, places=3)
+        self.assertFalse(small["capped_by_stream"])
+        big = bond.capital_buys(p, 10_000, 10_000_000)
+        self.assertAlmostEqual(big["max_share"], bond.SHARE_CAP, places=4)
+        self.assertTrue(big["capped_by_stream"])
+
+    def test_the_bond_is_posted_not_spent(self):
+        p = bond.SpecBond()
+        c = bond.capital_buys(p, 10_000, 100_000)
+        self.assertAlmostEqual(c["bond_posted_usd"], 100_000, places=0)
+        self.assertGreater(c["net_usd_per_month"], 0)
+
+    def test_capital_below_the_floor_buys_nothing(self):
+        c = bond.capital_buys(bond.SpecBond(), 10_000, 4_000)
+        self.assertEqual(c["max_share"], 0.0)
+        self.assertEqual(c["net_usd_per_month"], -round(bond.upkeep_per_month(), 2))
+
+    def test_a_bigger_stream_needs_proportionally_more_capital(self):
+        p = bond.SpecBond()
+        need = [bond.capital_for_share(p, s, 0.10) for s in (1_000, 10_000, 100_000)]
+        self.assertEqual(need, sorted(need))
+
+
 class RegistryBond(unittest.TestCase):
     def _reg(self, **kw) -> Registry:
         return Registry(min_bond=1_000, share_bond=bond.ShareBond(

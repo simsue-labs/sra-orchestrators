@@ -278,6 +278,14 @@ Three consequences:
   thing left is the attacker's fee burn ($60/month for a full key swarm), which
   is why the length has to come from measured detection latency.
 
+The bond does work as a *ceiling* rather than a deterrent: `results/bond.md`
+measures what a balance sheet buys, and `K / (3 x 30 x stream)` caps the weight,
+so $10,000 holds 11% of a $1k/day stream and 0.11% of a $100k/day one. But that
+capital comes back with a 33% monthly return at every size (11% of a $1k/day stream
+nets $3,273/month on $10,000), which is a business, not a barrier. A FIP that wants
+the bond to deter needs the length (§ below); a FIP that wants to bound one actor's
+weight can use it as a ceiling and say so.
+
 §7 therefore proposes `bond = max(BOND_FLOOR, L95 x monthly share / p_capture)`,
 or the same rule written as a rolling reserve that forfeits on proof (same
 strength by construction, costs working capital instead of a posted bond). Both
