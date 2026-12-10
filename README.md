@@ -11,6 +11,7 @@ deterministic attribution interface — and simulates the attack economics.
 ```
 SPEC.md        registry, bond, metric, scoring, transition, FIP contents
 ATTACKS.md     wash, Sybil, cartel, slashing and transition gaming, with numbers
+FIP-DRAFT.md   a FIP a core contributor can adopt: registry, metric, map, migration
 sra/sim/       the registry and share-map model (exact fixed point)
 sra/tests/     invariant suite, randomised ops, indexer agreement (18 tests)
 sra/results/   generated tables
