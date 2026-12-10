@@ -304,7 +304,7 @@ base. Doubling demand leaves it at 0.51x, so scale does not fix it, and
 the break-even).
 
 RFP 4 therefore needs the gate RFP 5 writes down: `P_open <= k x F_honest`, with `k`
-re-quoted quarterly from the attribution (0.5 at a 40% cap, ceiling 0.9 until a
+re-quoted quarterly from the attribution (0.45 quoted at a 40% cap from the measured 0.49, ceiling 0.9 until a
 measured population says otherwise). Everything else in this specification — the
 bond, the cap, the composite — decides *who* shares the pool; the gate decides
 whether there is a pool worth attacking.

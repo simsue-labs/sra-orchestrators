@@ -44,7 +44,8 @@ writes down explicitly (`f02/results/gate.md`), and RFP 4 cannot do without it.
 ## What the FIP should add
 
 ```
-P_open <= k * F_honest          # k <= 0.9 measured here; 0.5 at the 40% cap
+P_open <= k * F_honest          # k <= 0.9 measured here; 0.49 measured at the 40% cap,
+                                # quoted as 0.45 by the rule in SPEC 7.4 (results/gate_policy.md)
 ```
 
 with `k` re-quoted quarterly from the same attribution that scores the map. At the
