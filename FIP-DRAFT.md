@@ -88,6 +88,9 @@ remainder -> burn
 Properties the implementation must enforce (all tested in this repository):
 
 1. `Σ share_i ≤ 1`;
+1a. no orchestrator holds more than `SHARE_CAP = 35%` of the stream; the excess is
+   re-allocated to the uncapped orchestrators in proportion to their share, so a
+   single buyer cannot take the stream by outspending honest demand;
 2. only live orchestrators receive a share;
 3. no pair contributes to two orchestrators;
 4. a share below `DUST = 0.01%` is zeroed;
