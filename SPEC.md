@@ -323,7 +323,7 @@ whether there is a pool worth attacking.
 ## 9. Reproduce
 
 ```
-python3 -m unittest discover -s sra/tests -t .   # 70 tests (invariants, cap, logs, bond)
+python3 -m unittest discover -s sra/tests -t .   # 85 tests (invariants, cap, logs, bond, gate)
 python3 -m sra.sim.run                           # quarterly scenarios + transition
 python3 scripts/bond_run.py                      # rewrites results/bond.md
 python3 scripts/bond_cap_run.py                  # rewrites results/bond_cap.md
