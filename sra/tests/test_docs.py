@@ -88,3 +88,23 @@ class TestDocumentsCiteTheTree(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTheCountsInTheReadme(unittest.TestCase):
+    """The README quotes how many tests the suite has; the suite is the authority.
+
+    The same guard as the sibling RFP 5 repository: the number is read from the run, so a test
+    added without touching the README fails here rather than being noticed by a reviewer who
+    counts.
+    """
+
+    def test_the_readme_quotes_the_suite_it_ships(self) -> None:
+        suite = unittest.defaultTestLoader.discover(str(ROOT / "sra" / "tests"),
+                                                    top_level_dir=str(ROOT))
+        total = suite.countTestCases()
+        readme = (ROOT / "README.md").read_text()
+        reviewer = (ROOT / "REVIEWER.md").read_text()
+        self.assertIn(f"`{total} tests OK`", readme, f"README should say {total} tests")
+        self.assertIn(f"({total} tests)", readme)
+        self.assertIn(f"# {total} tests", readme)
+        self.assertIn(f"# {total} tests", reviewer)

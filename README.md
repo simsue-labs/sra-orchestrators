@@ -2,7 +2,7 @@
 
 **One line:** what an SRA orchestrator may earn should cost money to fake — a bonded registry, a composite share metric and a deterministic attribution path for Filecoin's FIP-0118 Phase 2.
 
-**60-second start** (no dependencies, Python 3.10+): `python3 -m unittest discover -s sra/tests -t .` → `115 tests OK`; then `python3 -m sra.sim.cap` → `results/cap_policy.md`.
+**60-second start** (no dependencies, Python 3.10+): `python3 -m unittest discover -s sra/tests -t .` → `116 tests OK`; then `python3 -m sra.sim.cap` → `results/cap_policy.md`.
 
 **Read next:** [DECISION-BRIEF.md](DECISION-BRIEF.md) (one page for governance: the two parameters that carry the design) · [REVIEWER.md](REVIEWER.md) (every claim → file → command in five minutes) · [FIP-DRAFT.md](FIP-DRAFT.md).
 
@@ -19,7 +19,7 @@ SPEC.md        registry, bond, metric, scoring, transition, FIP contents
 ATTACKS.md     wash, Sybil, cartel, slashing and transition gaming, with numbers
 FIP-DRAFT.md   a FIP a core contributor can adopt: registry, metric, map, migration
 sra/sim/       the registry and share-map model (exact fixed point)
-sra/tests/     invariant suite, randomised ops, indexer agreement, cap, bond, gate, gate re-quote, the documents' own citations, and the numbers those documents quote (115 tests)
+sra/tests/     invariant suite, randomised ops, indexer agreement, cap, bond, gate, gate re-quote, the documents' own citations, and the numbers those documents quote (116 tests)
 sra/results/   generated tables
 REVIEWER.md    the ten commands that reproduce every number
 REDTEAM.md     an adversary budget per attack, and what is not closed
@@ -58,7 +58,7 @@ from 54% to 5%, in four steps of 25% with a 20% per-quarter floor.
 No dependencies, Python 3.10+.
 
 ```bash
-python3 -m unittest discover -s sra/tests -t .   # 115 tests
+python3 -m unittest discover -s sra/tests -t .   # 116 tests
 python3 scripts/bond_run.py                      # results/bond.md
 python3 -m sra.sim.run                           # writes sra/results/
 ```
