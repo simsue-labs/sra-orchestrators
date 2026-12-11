@@ -42,6 +42,10 @@ no production contracts and no governance vote (out of scope per the RFP).
   distortion each one causes — the SPEC's open parameter turned into a
   decision.
 * A report with every figure reproducible from committed scripts.
+  **Index done** (`report/RESULTS.md`): one row per figure with the command that regenerates
+  it, plus the section the acceptance names — where the model is wrong. It is checked, not
+  written once: `sra/tests/test_results_index.py` fails if a file in `results/` or
+  `sra/results/` has no row, or if a row's command does not resolve.
 * Acceptance: the indexer's map matches the model's on the same events; the
   report states where the model is wrong.
 
