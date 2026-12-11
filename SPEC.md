@@ -86,7 +86,7 @@ of fees and 157 clients (`results/adaptive.md`):
 | metric | break-even stream | note |
 | --- | --- | --- |
 | FPV / fee burn | $30.6k | identical under a uniform fee rate |
-| client count | $237 | forty keys cost $60/quarter |
+| client count | $237 | forty keys cost $180 a quarter ($60 a month) |
 | composite | $4.3k | **worse than fees here**: with 157 honest clients, `C_CAP = 40` is cheap to fill |
 
 That last row is why `C_CAP` is an open parameter. Modelling the choice

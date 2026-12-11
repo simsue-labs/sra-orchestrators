@@ -16,11 +16,11 @@ client upkeep and bond carry.
 | # | attack | budget | result | closed by | test |
 | --- | --- | --- | --- | --- | --- |
 | 1 | wash fees to buy share | $30k/q of fee burn | break-even stream $30.6k on the fee metric; $71k→$735k of stream needed to make it pay versus FPV | `sqrt(F)`, fee burn, pool size | `test_profit_monotone_in_stream_size` |
-| 2 | 40 minimum-ticket client keys | $60/q of client fees | break-even stream **$237/q** on a clients-only metric — not viable alone | `C_CAP`, `MIN_TICKET`, composite | `test_cap_is_an_upper_bound` |
+| 2 | 40 minimum-ticket client keys | $180/q of client fees ($60 a month) | break-even stream **$237/q** on a clients-only metric — not viable alone | `C_CAP`, `MIN_TICKET`, composite | `test_cap_is_an_upper_bound` |
 | 3 | composite, one identity | $4.3k/q (aggregate model) | reaches the 35% per-orchestrator cap at a $4.3k/q stream | 35% share cap, `C_CAP` | `test_share_cap_binds` |
 | 4 | composite, eight identities | $70k/q stream, ~$13.6k/q spend | **33%** of the stream at the constant cap; **23%** under `ceil(1.5×p90)` | bond carry ($5,000 × 8 × 2.5%), p90 cap | `test_splitting_is_allowed_and_used` |
 | 5 | composite, eight identities, big pool | $735k/q stream | **43–78%** of the stream depending on the cap: the share cap does *not* bound a splitter | nothing fully; see "What is not closed" | `test_tighter_cap_raises_the_break_even_stream` |
-| 6 | client Sybil under a median-based cap | $60/q | cap of 6 clips 19.7% of honest score and moves 8 points off the largest honest orchestrator — the attacker is not the only one paying | rejected in favour of p90 | `test_large_orchestrator_loses_when_cap_is_low` |
+| 6 | client Sybil under a median-based cap | $180/q | cap of 6 clips 19.7% of honest score and moves 8 points off the largest honest orchestrator — the attacker is not the only one paying | rejected in favour of p90 | `test_large_orchestrator_loses_when_cap_is_low` |
 | 7 | post a wrong share map | bond | a wrong map loses gas and its bond; the SRA accepts the first map that matches its own recomputation | bond, 2-day challenge, recompute | `test_pair_is_unique` |
 | 8 | buy a pair already bound | — | `register` refuses a pair owned by another orchestrator | pair uniqueness | `test_pair_is_unique` |
 | 9 | leave to erase history | — | a participant with non-void expenses cannot leave, so paid/owed still reconcile | `MILESTONES` M1, registry exit rule | `test_exit_releases_pairs` |

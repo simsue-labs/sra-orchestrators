@@ -24,7 +24,7 @@ Three readings, and one of them argues against the design.
 1. **The cap is the dominant defence.** It bounds an attacker at 35% no matter
    which metric is used; without it the best response bought 95% of the stream.
 2. **Client count alone is the weakest metric** — break-even at $237 per quarter,
-   because forty minimum-ticket keys cost $60 a quarter in fees. It is not a
+   because forty minimum-ticket keys cost $180 a quarter in fees ($60 a month). It is not a
    candidate by itself.
 3. **The composite's client term is too cheap when the honest base is large.**
    Against 157 honest clients, forty keys take 20% of the client term for very

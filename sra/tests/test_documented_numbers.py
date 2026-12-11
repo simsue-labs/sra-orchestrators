@@ -103,14 +103,22 @@ class TestTheRedTeamBudgets(unittest.TestCase):
 
     def test_the_redteam_table_is_present_with_its_budgets(self) -> None:
         redteam = (ROOT / "REDTEAM.md").read_text()
-        for budget in ("$30k/q", "$60/q", "$4.3k/q", "$70k/q", "$735k/q"):
+        for budget in ("$30k/q", "$180/q", "$4.3k/q", "$70k/q", "$735k/q"):
             self.assertIn(budget, redteam, budget)
 
     def test_the_client_swarm_cost_is_the_client_cost_the_model_charges(self) -> None:
         """40 keys for a quarter at the minimum ticket: what the model calls $60."""
         swarm = 40 * adaptive.CLIENT_COST
         self.assertAlmostEqual(swarm, 60.0, places=6)
-        self.assertIn("$60/q", (ROOT / "REDTEAM.md").read_text())
+        # Forty keys cost $60 a month in bond.py; a quarter is three of those. The documents
+        # used to quote $60 a quarter (one month's cost labelled as a quarter's) and $360 a
+        # quarter (six months'), which is what this asserts they no longer do.
+        self.assertIn("$180/q", (ROOT / "REDTEAM.md").read_text())
+        for doc in ("SPEC.md", "ATTACKS.md", "REDTEAM.md", "REVIEWER.md"):
+            body = (ROOT / doc).read_text()
+            self.assertNotIn("$60/q", body, doc)
+            self.assertNotIn("$60 a quarter", body, doc)
+            self.assertNotIn("$360 a quarter", body, doc)
 
 
 if __name__ == "__main__":

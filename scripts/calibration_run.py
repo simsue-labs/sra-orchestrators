@@ -197,7 +197,7 @@ def render(out: dict) -> str:
         "For h1 the fees are paid by its clients: an honest operator spends nothing to earn",
         "its share, so h1's row is a reference, not an attack. The attack rows are h2 and h3,",
         "where the same party funds the flow. h2 is 40 keys paying exactly the minimum",
-        "ticket: it out-earns 25 honest clients while spending $360 over the quarter, which",
+        "ticket: it out-earns 25 honest clients while spending $180 over the quarter, which",
         "makes its $/day per 1% about a twentieth of the wash payer's. The composite's client term is what",
         "makes breadth cheap, and nothing in the mechanism prices breadth against the size of",
         "the stream it is competing for. This is the same weakness RFP 5's attribution run",
