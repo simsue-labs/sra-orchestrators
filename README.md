@@ -100,3 +100,6 @@ MIT.
 **Interface draft:** `FRC-DRAFT.md` — the `Attributed` event, the map's recomputation
 rules, and `ReplaceAddress` semantics, written for a reader who has not seen this
 repository.
+
+**Reviews:** `review/AI-REVIEW.md` — six findings with their measurements and the
+responses; the external human review is the one M3 item not claimed.
