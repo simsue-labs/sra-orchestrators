@@ -28,6 +28,9 @@ class Settled:
     operator: str
     amount_usd: float
     epoch: int
+    # A settlement's identity, when the source has one (a log index, a tx hash
+    # plus a log index). Without it the tuple below is the identity.
+    event_id: str | None = None
 
 
 @dataclass
@@ -55,7 +58,19 @@ def index(events: list[Settled], registry: Registry, fee_rate: float) -> dict[st
     to a slashed orchestrator is ignored too, because its share is burned.
     """
     flows: dict[str, Flows] = {}
+    seen: set[tuple] = set()
     for e in events:
+        # SPEC.md asks that a replay which repeats a range after a reorg produce
+        # the same map. Repeating a page is therefore not new volume: the same
+        # settlement delivered twice is counted once. Two genuinely distinct
+        # settlements are told apart by their event id; where the source has
+        # none, by the whole settled tuple (payer, operator, amount, epoch),
+        # which is the finest identity such a source can offer.
+        key = (("id", e.event_id) if e.event_id is not None
+               else ("tuple", e.payer, e.operator, e.amount_usd, e.epoch))
+        if key in seen:
+            continue
+        seen.add(key)
         oid = registry.owner_of_pair.get((e.payer, e.operator))
         if oid is None:
             continue

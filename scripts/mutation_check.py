@@ -45,6 +45,16 @@ MUTANTS = {
         "caught",
         "a reorg-style shuffled replay changes retention and therefore the map",
     ),
+    # A re-sent page must not be new volume: SPEC 4.1 asks that a replay which repeats
+    # a range after a reorg produce the same map. Dropping the dedupe doubles it silently.
+    "replayed-page-counted-twice": (
+        "sra/sim/indexer.py",
+        "        if key in seen:\n            continue",
+        "        if key in seen:\n            pass  # mutant: a re-sent settlement is counted again",
+        "sra.tests.test_indexer",
+        "caught",
+        "a page delivered twice (reorg re-send, overlapping backfill) doubles volume and fees",
+    ),
     # The gate must floor. Rounding to the nearest step turns 0.49 into 0.50, and a k above
     # the break-even ratio is a design that pays the attack (SPEC 7).
     "gate-rounds-up": (

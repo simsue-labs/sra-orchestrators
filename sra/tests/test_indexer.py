@@ -122,5 +122,58 @@ class IndexerProperties(unittest.TestCase):
                                low.orchestrators["h1"].fees * 4, places=6)
 
 
+class Reorg(unittest.TestCase):
+    """A reorg removes logs and re-sends a range: the map must not move.
+
+    SPEC.md §4.1: "a replay that backfills or repeats a range after a reorg must
+    produce the same map".  The failure this catches is silent double counting:
+    before dedupe, re-sending an overlapping page doubled volume, fees and the
+    client's weight without any error.
+    """
+
+    def setUp(self) -> None:
+        self.reg = Registry(min_bond=1_000)
+        self.reg.register("h1", 1_000, [("alice", "op1"), ("bob", "op1")], 0)
+
+    def _page(self, start: int, stop: int) -> list[Settled]:
+        out = []
+        for day in range(start, stop, 5):
+            out.append(Settled("alice", "op1", 100.0, day, f"log:{day}"))
+            out.append(Settled("bob", "op1", 50.0, day, f"log:{day + 1000}"))
+        return out
+
+    def _facts(self, evs):
+        flows = index(evs, self.reg, FEE)
+        f = flows["h1"]
+        return (round(f.volume, 6), round(f.fees, 6), len(f.clients),
+                round(f.retention, 6))
+
+    def test_a_repeated_page_is_counted_once(self):
+        page = self._page(0, 20)
+        once = self._facts(page)
+        self.assertEqual(self._facts(page + page), once)
+
+    def test_an_overlapping_resend_after_rewind_keeps_the_map(self):
+        # Blocks 0-15 were delivered, then a reorg dropped 10-15 and the
+        # canonical range 5-25 arrives with an overlap.
+        fork = self._page(0, 15)
+        canonical = self._page(5, 25)
+        honest = self._page(0, 25)
+        self.assertEqual(self._facts(fork + canonical), self._facts(honest))
+
+    def test_a_distinct_settlement_with_the_same_shape_is_kept(self):
+        a = Settled("alice", "op1", 100.0, 7, "log:a")
+        b = Settled("alice", "op1", 100.0, 7, "log:b")
+        flows = index([a, b], self.reg, FEE)
+        self.assertEqual(flows["h1"].volume, 200.0)
+
+    def test_without_an_id_the_settled_tuple_is_the_identity(self):
+        a = Settled("alice", "op1", 100.0, 7)
+        b = Settled("alice", "op1", 100.0, 7)
+        c = Settled("alice", "op1", 100.0, 8)
+        flows = index([a, b, c], self.reg, FEE)
+        self.assertEqual(flows["h1"].volume, 200.0)
+
+
 if __name__ == "__main__":
     unittest.main()
