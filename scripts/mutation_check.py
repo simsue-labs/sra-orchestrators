@@ -45,7 +45,39 @@ MUTANTS = {
         "caught",
         "a reorg-style shuffled replay changes retention and therefore the map",
     ),
+    # The gate must floor. Rounding to the nearest step turns 0.49 into 0.50, and a k above
+    # the break-even ratio is a design that pays the attack (SPEC 7).
+    "gate-rounds-up": (
+        "sra/sim/gatepolicy.py",
+        "    stepped = int(ratio / GATE_STEP) * GATE_STEP",
+        "    stepped = round(ratio / GATE_STEP) * GATE_STEP  # mutant: rounds instead of flooring",
+        "sra.tests.test_gatepolicy",
+        "caught",
+        "the published k lands above the break-even ratio and re-opens the attack",
+    ),
+    # The client cap must bind. Removing it makes the composite score a function of fees and
+    # retention only, which is the Sybil door the cap exists to close (SPEC 3.2).
+    "client-cap-uncapped": (
+        "sra/sim/registry.py",
+        "                    * min(max(self.clients, 0.0), float(client_cap)) ** 0.5",
+        "                    * max(self.clients, 0.0) ** 0.5  # mutant: the client cap is ignored",
+        "sra.tests.test_cap",
+        "caught",
+        "one orchestrator's share stops being bounded by the quoted client cap",
+    ),
+    # Withheld share must be burned, never handed to the orchestrators already at the cap:
+    # redistribution would reward being capped (SPEC 3.1).
+    "cap-redistributes": (
+        "sra/sim/registry.py",
+        "            recv = [o for o in out if out[o] > 0 and out[o] < cap_for(o)]",
+        "            recv = [o for o in out if out[o] > 0]  # mutant: capped orchestrators receive too",
+        "sra.tests.test_cap_burn",
+        "equivalent",
+        "the caller clamps every share to its cap before handing over the excess, so the "
+        "capped orchestrators have zero room and adding them to the pool moves nothing",
+    ),
 }
+
 
 
 def run(test: str, verbose: bool = False) -> int:

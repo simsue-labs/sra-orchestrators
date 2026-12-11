@@ -7,7 +7,7 @@ claim instead of trusting it.
 
 ```
 git clone https://github.com/simsue-labs/sra-orchestrators && cd sra-orchestrators
-python3 -m unittest discover -s sra/tests       # 119 tests, ~80 s
+python3 -m unittest discover -s sra/tests       # 122 tests, ~82 s
 python3 -m sra.sim.run                          # results/summary.md, optimal.md
 python3 -m sra.sim.adaptive                     # results/adaptive.md
 python3 -m sra.sim.cap                          # results/cap_policy.md
