@@ -96,3 +96,7 @@ its bond). No production contracts, no governance vote — out of scope per the
 RFP.
 
 MIT.
+
+**Interface draft:** `FRC-DRAFT.md` — the `Attributed` event, the map's recomputation
+rules, and `ReplaceAddress` semantics, written for a reader who has not seen this
+repository.

@@ -18,6 +18,14 @@ no production contracts and no governance vote (out of scope per the RFP).
 
 * Draft FRC text for `Attributed(...)`: fields, recomputation rules, fee-waiver
   tagging, `ReplaceAddress` semantics.
+  **Written** (`FRC-DRAFT.md`): the event with ABI types and encoding, the six
+  recomputation steps (including "resolve the binding at the settlement epoch, never
+  at the head"), the fee-waiver rule, a table that answers every `ReplaceAddress`
+  question (history does not move; the pair moves from the next epoch; a replacement
+  cannot target a bound pair), six refusals by name, the consumer rules, the parameter
+  table with who may change each one, the calibration run's own numbers, and four open
+  questions. It still needs to be opened upstream, which is an action under the
+  project's name.
 * A reference indexer that rebuilds the share map for a quarter from Filecoin
   Pay settlement events on Calibration, with the raw events committed.
   **Front end delivered** (`sra/sim/logdecode.py`: `RailCreated`/`RailSettled`
